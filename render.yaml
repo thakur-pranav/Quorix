@@ -1,0 +1,42 @@
+# Render Blueprint: the production API (FastAPI) as code. Render reads this file when you create
+# a Blueprint from the repo; the dashboard asks for the `sync: false` values (secrets) once, and
+# they never live in git. The web app (Vercel), MongoDB (Atlas) and Postgres (Neon) are separate.
+#
+# Free plan: 512 MB RAM, so the embedding model runs on ONNX Runtime, not PyTorch
+# (docs/EXPERIMENTS.md, Day 7). It sleeps after 15 minutes idle and takes up to ~1 min to wake;
+# the web app shows a "waking up" screen meanwhile.
+services:
+  - type: web
+    name: quorix-api
+    runtime: docker
+    plan: free
+    region: singapore # next to Neon (ap-southeast-1); Atlas is in Mumbai
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    # Deploy a commit only after GitHub CI has passed on it.
+    autoDeployTrigger: checksPass
+    # Only backend changes rebuild the API.
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      # Secrets: entered in the dashboard when the Blueprint is created (values from .env.production).
+      - key: DATABASE_URL
+        sync: false
+      - key: BACKEND_JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Not secret: committed here so the deployment is reproducible.
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: JUDGE_MODEL
+        value: qwen/qwen3.8-27b
+      - key: READ_ONLY_ORGS
+        value: org_demo # the public demo: read and chat, no changes (SPEC section 10)
+      - key: PORT
+        value: "8000" # what the image listens on (docker-start.sh)

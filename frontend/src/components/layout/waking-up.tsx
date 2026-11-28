@@ -58,7 +58,7 @@ export function WakingUp() {
     <div role="status" className="flex items-center gap-3 rounded-3xl border border-slate-200/70 bg-[#F3EDF7]/40 px-5 py-4 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-slate-300">
       <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin text-[#6750A4]" />
       <span>
-        Waking up the backend (about 30 s). It sleeps when nobody has used it for a while; this page will load
+        Waking up the backend (up to a minute). It sleeps when nobody has used it for a while; this page will load
         by itself.
       </span>
     </div>

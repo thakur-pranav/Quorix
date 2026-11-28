@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { isReadOnlyOrg } from "@/lib/read-only";
 
 // Server actions and pages here may wait on the API: a chat answer (LLM, with retries) takes
-// 10-20 s and a cold backend ~30 s. Vercel's default limit is shorter; 60 s is the Hobby maximum.
+// 10-20 s and a cold backend up to ~60 s (Render free). Vercel's default limit is shorter; 60 s is the Hobby maximum.
 export const maxDuration = 60;
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {

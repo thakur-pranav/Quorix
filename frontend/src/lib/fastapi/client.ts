@@ -44,10 +44,10 @@ export function readableError(status: number, body: unknown): string {
 
 /**
  * The backend is asleep or starting: a free host stops it after a while idle, and the proxy in
- * front answers 502/503/504 (or the connection fails) until it's up again (~30 s).
+ * front answers 502/503/504 (or the connection fails) until it's up again (Render free: up to ~1 min).
  */
 export const WAKING_UP_STATUSES = new Set([502, 503, 504]);
-const WAKING_UP_MESSAGE = "The analysis service is waking up (about 30 seconds). Please try again in a moment.";
+const WAKING_UP_MESSAGE = "The analysis service is waking up (up to a minute). Please try again in a moment.";
 
 export function isWakingUp(error: unknown): boolean {
   return error instanceof BackendError && WAKING_UP_STATUSES.has(error.status);
