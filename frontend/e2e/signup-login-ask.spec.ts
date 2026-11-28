@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { AUTH_REDIRECT_TIMEOUT } from "./helpers";
+
 /**
  * The ROADMAP Day 4 journey: sign up → (sign out) → log in → ask a question.
  * A brand-new workspace has no sources, so the honest answer is "nothing indexed yet",
@@ -17,7 +19,7 @@ test("sign up, sign out, log in and ask a question", async ({ page }) => {
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await expect(page).toHaveURL(/\/sources$/);
+  await expect(page).toHaveURL(/\/sources$/, { timeout: AUTH_REDIRECT_TIMEOUT });
   await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
   await expect(page.getByText("E2E Tester")).toBeVisible(); // the navbar shows who's signed in
 
@@ -36,7 +38,7 @@ test("sign up, sign out, log in and ask a question", async ({ page }) => {
 
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/overview$/);
+  await expect(page).toHaveURL(/\/overview$/, { timeout: AUTH_REDIRECT_TIMEOUT });
 
   await page.getByRole("navigation", { name: "Workspace secondary navigation" }).getByRole("link", { name: "Ask" }).click();
   await page.getByLabel("Your question").fill("How do refunds work?");

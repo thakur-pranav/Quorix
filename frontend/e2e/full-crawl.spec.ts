@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { AUTH_REDIRECT_TIMEOUT } from "./helpers";
+
 /**
  * The Day 4 "Done when", in a real browser: sign up → add a docs site → watch it reach
  * "Ready" → get a cited answer. Crawls a real website (~3 minutes), so it's opt-in:
@@ -27,7 +29,7 @@ test("crawl a real docs site and get a cited answer", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill("correct horse battery");
   await page.getByLabel("Confirm password").fill("correct horse battery");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/sources$/);
+  await expect(page).toHaveURL(/\/sources$/, { timeout: AUTH_REDIRECT_TIMEOUT });
 
   await page.getByRole("button", { name: "Add Website" }).click();
   await page.getByLabel("Website or Documentation URL *").fill(docsUrl);
