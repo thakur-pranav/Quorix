@@ -50,16 +50,23 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
-        # torch first, CPU-only (~200 MB instead of ~2 GB with CUDA). sentence-transformers
-        # then finds torch already installed and doesn't pull the CUDA build.
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
       - name: Run tests (SQLite)
         # No real secrets needed: tests/conftest.py sets a test secret and an in-memory database.
         run: pytest -q
+
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: minilm-onnx-1110a243
+
+      - name: Embedding parity (ONNX vs the PyTorch reference vectors)
+        # The real model, so stored vectors stay comparable to new queries (tests/test_embeddings.py).
+        run: pytest -q --real-model tests/test_embeddings.py
 
       - name: Run tests (Postgres + pgvector)
         # The same suite on production's engine: real `<=>` vector search, real migrations.

@@ -13,9 +13,12 @@ pypdf==7.1.1
 python-docx==1.2.0
 python-multipart==0.0.34
 
-# Day 2: embeddings (torch comes with sentence-transformers;
-# CI installs the CPU-only build first, see .github/workflows/ci.yml)
-sentence-transformers==6.3.0
+# Day 2: embeddings. Day 7: run all-MiniLM-L6-v2 on ONNX Runtime instead of PyTorch
+# (sentence-transformers): same vectors, ~2.5x less memory, so the API fits a 512 MB host.
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface_hub==2.4.0
+numpy==2.5.5
 
 # Day 5: analytics (UMAP for dimensionality reduction, HDBSCAN from scikit-learn)
 umap-learn==0.6.0

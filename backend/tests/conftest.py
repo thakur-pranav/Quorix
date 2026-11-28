@@ -42,6 +42,16 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "real_model: loads the real embedding model (slow, opt-in)")
 
 
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip `real_model` tests unless `--real-model` is given (they load the 90 MB model)."""
+    if config.getoption("--real-model"):
+        return
+    skip = pytest.mark.skip(reason="loads the real model: run with --real-model")
+    for item in items:
+        if item.get_closest_marker("real_model"):
+            item.add_marker(skip)
+
+
 @pytest.fixture(autouse=True)
 def fake_embeddings(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """Every test uses the fake embedder unless marked `real_model`, so no test downloads 90 MB."""

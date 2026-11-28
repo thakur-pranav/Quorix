@@ -17,14 +17,17 @@ ENV PATH="/opt/venv/bin:$PATH"
 WORKDIR /build
 # Requirements before code: this layer (the slow one) is reused until requirements.txt changes.
 COPY requirements.txt .
-# CPU-only torch first (~200 MB instead of ~2 GB of CUDA); sentence-transformers then reuses it.
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu \
-    && pip install -r requirements.txt
+# No PyTorch: the model runs on ONNX Runtime (app/embeddings.py), so the image is far smaller.
+RUN pip install -r requirements.txt
 
 # Bake the embedding model into the image: containers start without downloading 90 MB, and
-# work with no network access to Hugging Face at all.
+# work with no network access to Hugging Face at all. Only the two files the app loads.
+# Must match embedding_model / embedding_model_revision / embedding_onnx_file in app/config.py;
+# if not, startup fails loudly (HF_HUB_OFFLINE=1 + the model is loaded at startup).
 ARG EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${EMBEDDING_MODEL}')"
+ARG EMBEDDING_REVISION=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+RUN python -c "from huggingface_hub import hf_hub_download as get; \
+[get('${EMBEDDING_MODEL}', f, revision='${EMBEDDING_REVISION}') for f in ('tokenizer.json', 'onnx/model.onnx')]"
 
 # --- runtime ------------------------------------------------------------------------------
 FROM python:${PYTHON_VERSION}-slim-bookworm AS runtime

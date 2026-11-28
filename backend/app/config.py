@@ -90,7 +90,16 @@ class Settings(BaseSettings):
 
     # Embeddings and vector store (SPEC sections 5.5 and 5.6).
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    embedding_batch_size: int = 64
+    # The exact model commit: a re-upload on the Hub can't silently change every vector.
+    embedding_model_revision: str = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    # Run with ONNX Runtime, not PyTorch: same weights and vectors (tests/test_embeddings.py),
+    # ~2.5x less memory, so the API fits a 512 MB host (docs/EXPERIMENTS.md, Day 7).
+    embedding_onnx_file: str = "onnx/model.onnx"
+    embedding_max_tokens: int = 256  # the model's max_seq_length; longer text is truncated
+    # Small batches + no memory arena: peak memory while indexing ~310 MB instead of ~790 MB
+    # (ONNX Runtime otherwise keeps a pool sized for its largest batch). Same vectors.
+    embedding_batch_size: int = 8
+    embedding_threads: int = 2  # ONNX Runtime intra-op threads
     # The vector column's size: part of the database schema (a migration), so it can't follow
     # the model automatically. Startup checks the model really produces this many dimensions
     # and refuses to run if not (changing models = a migration + re-embedding every chunk).
