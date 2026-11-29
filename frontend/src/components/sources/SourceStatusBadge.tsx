@@ -7,7 +7,7 @@ interface SourceStatusBadgeProps {
   className?: string;
 }
 
-/** Reference UI badge, mapped to our ingestion states (queued -> crawling -> indexing -> ready | failed). */
+/** Status badge for the ingestion states (queued -> crawling -> indexing -> ready | failed). */
 const BADGES: Record<SourceStatus, { label: string; className: string; icon: typeof Clock; spin?: boolean }> = {
   queued: { label: "Queued", icon: Clock, className: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
   crawling: { label: "Crawling", icon: Loader2, spin: true, className: "bg-purple-50 text-[#6750A4] dark:bg-purple-950/50 dark:text-purple-300" },

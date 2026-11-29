@@ -1,4 +1,4 @@
-"""POST /api/chat (SPEC section 4): one question in, one grounded answer out."""
+"""POST /api/chat: one question in, one grounded answer out."""
 
 from __future__ import annotations
 

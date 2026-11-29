@@ -20,7 +20,7 @@ describe("formatTopicGrowth", () => {
 });
 
 describe("formatGrowth", () => {
-  it("treats every value as a ratio (the reference printed +150% as '+2%')", () => {
+  it("treats every value as a ratio (+150% must not print as '+2%')", () => {
     expect(formatGrowth(1.5)).toBe("+150%");
     expect(formatGrowth(0.25)).toBe("+25%");
     expect(formatGrowth(null)).toBe("0%");

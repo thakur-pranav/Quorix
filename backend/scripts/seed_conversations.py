@@ -1,6 +1,6 @@
 """Seed three months of customer questions for an org, from the committed question bank.
 
-Plan C (docs/NOTES.md, Day 5):
+How:
 - Past months: each question goes through `record_question`, the SAME retrieval and confidence
   code as live chat, dated into that month. No LLM answers (analytics never reads them).
 - Current month: the same, plus `--live N` questions sent through the real POST /api/chat

@@ -1,6 +1,6 @@
 """chunk embeddings in pgvector
 
-Vectors move from Chroma into chunks.embedding (Day 6): one datastore, one transaction.
+Vectors move from Chroma into chunks.embedding: one datastore, one transaction.
 Postgres: enable the pgvector extension and add a vector(384) column. SQLite (tests, local dev):
 the same column as JSON. Existing rows get NULL; scripts/backfill_embeddings.py fills them.
 

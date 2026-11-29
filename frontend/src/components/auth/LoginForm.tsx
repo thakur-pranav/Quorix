@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { type LoginInput, loginSchema } from "@/lib/validations/auth";
 
 /**
- * The reference UI's login form, wired to our loginAction: Zod validates here for instant
+ * The login form, wired to loginAction: Zod validates here for instant
  * feedback, and the server action validates again, rate-limits, checks the password in constant
  * time and redirects on success (a server action is a public endpoint).
  */

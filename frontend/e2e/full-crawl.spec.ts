@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { AUTH_REDIRECT_TIMEOUT } from "./helpers";
 
 /**
- * The Day 4 "Done when", in a real browser: sign up → add a docs site → watch it reach
+ * The whole product in a real browser: sign up → add a docs site → watch it reach
  * "Ready" → get a cited answer. Crawls a real website (~3 minutes), so it's opt-in:
  *   E2E_FULL_CRAWL=1 DOCS_URL=https://docs.github.com/en/billing corepack pnpm test:e2e full-crawl
  * Set SCREENSHOT_DIR to save screenshots of each step.

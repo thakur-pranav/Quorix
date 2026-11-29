@@ -1,4 +1,4 @@
-"""Similarity search over chunk embeddings (SPEC section 5.6, Day 6: pgvector instead of Chroma).
+"""Similarity search over chunk embeddings, in Postgres with pgvector.
 
 Vectors live in `chunks.embedding`, next to the text, so a chunk and its vector are written,
 replaced and deleted in ONE transaction: no second datastore to keep in step. This module is

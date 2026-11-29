@@ -1,4 +1,4 @@
-"""Measure the low-confidence threshold (ROADMAP Day 3, SPEC section 6.5).
+"""Measure the low-confidence threshold.
 
 For each labelled question (covered by the docs = 1, not covered = 0), compute the retrieval
 confidence exactly as chat does (no LLM, nothing logged), then find the threshold that best

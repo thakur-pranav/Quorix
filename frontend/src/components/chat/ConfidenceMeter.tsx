@@ -3,7 +3,7 @@ import { formatConfidence } from "@/lib/formatters";
 /**
  * Retrieval confidence: how well the docs matched the question, measured BEFORE the answer was
  * written. Below the backend threshold the backend refuses (`lowConfidence`). Between it and
- * 0.62 covered and off-topic questions overlap (docs/EXPERIMENTS.md), so those answers are
+ * 0.62 covered and off-topic questions overlap (measured on labelled questions), so those answers are
  * flagged for the reader to check. The words carry the meaning, not just the colour.
  */
 export const STRONG_MATCH = 0.62;

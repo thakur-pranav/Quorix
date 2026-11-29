@@ -1,4 +1,4 @@
-"""Severity (SPEC section 7.6): how badly a topic blocks customers. 0 = curiosity, 1 = can't work.
+"""Severity: how badly a topic blocks customers. 0 = curiosity, 1 = can't work.
 
 Two scorers. A keyword rule that always works and is easy to inspect, and an LLM score with a
 one-line reason. Final = the LLM score when it returns something valid, else the rule. The
@@ -37,7 +37,7 @@ def _pattern(term: str) -> re.Pattern[str]:
 _HARD = [(term, _pattern(term)) for term in HARD_TERMS]
 _SOFT = [(term, _pattern(term)) for term in SOFT_PHRASES]
 
-# Anchored rubric (Day 5): with a bare 0..1 scale the LLM rated 13 of 15 topics 0.8-1.0, so
+# Anchored rubric: with a bare 0..1 scale the LLM rated 13 of 15 topics 0.8-1.0, so
 # severity stopped separating anything and every recommendation became "product". Described
 # levels with examples, and judging the TYPICAL question, spread the scores out.
 SYSTEM_PROMPT = """You rate how severe a customer support topic is, from a sample of its questions.

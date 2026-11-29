@@ -36,7 +36,7 @@ def llm_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
     return calls
 
 
-# --- compute_confidence (ROADMAP edge cases) ------------------------------------------------
+# --- compute_confidence edge cases --------------------------------------------------------
 
 
 @pytest.mark.parametrize(

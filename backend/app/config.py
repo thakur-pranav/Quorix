@@ -1,6 +1,6 @@
 """Application settings, loaded from environment variables and backend/.env.
 
-Every tunable value lives here (CLAUDE.md rule). Add settings on the day they are needed.
+Every tunable value lives here, never inline in the code.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # "production" (set by the Docker image) refuses SQLite: see _production_needs_a_server_database.
     environment: Literal["development", "test", "production"] = "development"
 
-    # LLM (SPEC section 6). "none" = no LLM: chat degrades to returning passages.
+    # LLM. "none" = no LLM: chat degrades to returning passages.
     llm_provider: Literal["groq", "gemini", "none"] = "none"
     # SecretStr: printed as '**********' in logs, reprs and error messages.
     groq_api_key: SecretStr | None = None
@@ -33,12 +33,11 @@ class Settings(BaseSettings):
     # 0 disables it (tests). Per process: several workers would need a shared limiter (Redis).
     llm_min_interval_seconds: float = 2.0
 
-    # RAG (SPEC section 6).
+    # RAG.
     retrieval_top_k: int = 5
-    # Below this: no LLM call. Day 3 measured 0.51 on 30 clean hand-written questions; Day 5
-    # re-measured on 752 realistic seeded ones (docs/EXPERIMENTS.md): 0.51 wrongly refused 26%
-    # of answerable questions, 0.45 refuses 10% and lets 19% of off-topic ones reach the
-    # grounded LLM. Re-check on the Day 6 evaluation set once the whole pipeline runs.
+    # Below this: no LLM call. 0.51 (from 30 clean hand-written questions) wrongly refused 26%
+    # of answerable questions among 752 realistic labelled ones; 0.45 refuses 10% and lets 19%
+    # of off-topic ones reach the grounded LLM. Re-measure on real customer questions.
     low_confidence_threshold: float = 0.45
     low_confidence_passages: int = 2
     chat_temperature: float = 0.2
@@ -56,7 +55,7 @@ class Settings(BaseSettings):
     # Database: SQLite locally, Postgres in production.
     database_url: str = "sqlite:///./data/quorix.db"
 
-    # Service-to-service token (SPEC section 2). Required, no default, at least 32 chars.
+    # Service-to-service token. Required, no default, at least 32 chars.
     backend_jwt_secret: str = Field(min_length=32)
     jwt_algorithm: str = "HS256"
     jwt_issuer: str = "quorix-web"
@@ -68,7 +67,7 @@ class Settings(BaseSettings):
     # Input limits (validated by app/schemas.py).
     max_question_chars: int = 2000
 
-    # Crawler (SPEC section 5.1).
+    # Crawler.
     crawl_max_pages: int = 120
     crawl_max_depth: int = 3
     crawl_delay_seconds: float = 0.4
@@ -77,10 +76,10 @@ class Settings(BaseSettings):
     crawl_max_page_bytes: int = 5 * 1024 * 1024
     crawl_user_agent: str = "Quorix/1.0 (+https://github.com/thakur-pranav/Quorix)"
     # Only follow links under the start page's path ("/en/billing" -> "/en/billing/..."),
-    # not the whole domain. Stricter than SPEC 5.1's "same site"; see docs/NOTES.md Day 3.
+    # not the whole domain: a crawl from a docs section otherwise drifts into the whole site.
     crawl_stay_in_section: bool = True
 
-    # Chunker (SPEC section 5.4).
+    # Chunker.
     chunk_max_words: int = 220
     chunk_overlap_words: int = 40
     chunk_min_words: int = 15
@@ -88,12 +87,12 @@ class Settings(BaseSettings):
     # Drop text blocks where more than this share of the words are link text (menus, link lists).
     chunk_max_link_density: float = 0.6
 
-    # Embeddings and vector store (SPEC sections 5.5 and 5.6).
+    # Embeddings and vector store.
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     # The exact model commit: a re-upload on the Hub can't silently change every vector.
     embedding_model_revision: str = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
     # Run with ONNX Runtime, not PyTorch: same weights and vectors (tests/test_embeddings.py),
-    # ~2.5x less memory, so the API fits a 512 MB host (docs/EXPERIMENTS.md, Day 7).
+    # ~2.5x less memory, so the API fits a 512 MB host.
     embedding_onnx_file: str = "onnx/model.onnx"
     embedding_max_tokens: int = 256  # the model's max_seq_length; longer text is truncated
     # Small batches + no memory arena: peak memory while indexing ~310 MB instead of ~790 MB
@@ -107,22 +106,22 @@ class Settings(BaseSettings):
     # Load the embedding model at startup instead of on the first request.
     warm_models_on_startup: bool = True
 
-    # Analytics batch (SPEC section 7).
-    # Tuned on Day 5 for the whole-window clustering (~750 questions, docs/EXPERIMENTS.md):
+    # Analytics batch.
+    # Tuned for whole-window clustering (~750 questions, scripts/tune_clusters.py):
     # 30 neighbours keep a topic together across 3x more points than per-month clustering had.
     umap_neighbours: int = 30  # capped at n - 1
     umap_components: int = 5  # capped at n - 2
     umap_min_dist: float = 0.0  # pack similar points tightly: good for clustering, bad for plots
     umap_random_state: int = 42  # reproducible runs (costs UMAP's parallelism)
     umap_compatibility_layout: bool = True  # standard UMAP layout; pinned before the default changes
-    # Over the whole window, not per month. Day 5 sweep 6/10/15 x neighbours 12/30: 15 gave the
+    # Over the whole window, not per month. Sweep 6/10/15 x neighbours 12/30: 15 gave the
     # fewest false "emerging" topics. Scales with the window: revisit if the volume changes a lot.
     hdbscan_min_cluster_size: int = 15
     hdbscan_min_samples: int = 2
     topic_keywords: int = 6
     topic_name_samples: int = 8
     topic_name_max_words: int = 8
-    # Topics over time (docs/NOTES.md, Day 5): the whole window is clustered ONCE, so a topic is
+    # Topics over time: the whole window is clustered ONCE, so a topic is
     # the same object in every month and trends compare its own monthly counts. Replaced
     # per-month clustering + centroid matching, which split topics differently each month.
     analytics_window_months: int = 6  # the latest N months with questions; the oldest is the baseline
@@ -153,7 +152,7 @@ class Settings(BaseSettings):
     category_issue_median_share: float = 0.4
     category_fallback_product_severity: float = 0.55
 
-    # Evaluation (SPEC section 8). The judge should be a different model family from the
+    # Evaluation. The judge should be a different model family from the
     # generator: a model grading its own answers is biased towards them (self-preference).
     # Unset = the generator's model judges (works, but the run logs a warning).
     judge_model: str | None = None
@@ -162,7 +161,7 @@ class Settings(BaseSettings):
     eval_failures_kept: int = 12  # worst failures stored on the run
     overview_histogram_bins: int = 20  # confidence histogram on the Overview page: 0.05 wide
 
-    # Uploads (SPEC section 4).
+    # Uploads.
     upload_dir: str = "./data/uploads"
     upload_max_bytes: int = 10 * 1024 * 1024
     upload_allowed_extensions: tuple[str, ...] = (".pdf", ".docx", ".txt", ".md")
@@ -170,8 +169,8 @@ class Settings(BaseSettings):
     # Comma-separated list of browser origins allowed by CORS.
     cors_origins: str = "http://localhost:3000"
 
-    # Organizations that can read and chat but not change anything (the public demo, SPEC
-    # section 10). Comma-separated org ids; enforced on every write route, not just in the UI.
+    # Organizations that can read and chat but not change anything (the public demo).
+    # Comma-separated org ids; enforced on every write route, not just in the UI.
     read_only_orgs: str = ""
 
     @model_validator(mode="after")

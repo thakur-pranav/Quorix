@@ -1,4 +1,4 @@
-"""Analytics API (SPEC section 4): overview, topics, reports, and running the batch.
+"""Analytics API: overview, topics, reports, and running the batch.
 
 Every query filters by the caller's org. Another org's topic or report is a 404.
 """

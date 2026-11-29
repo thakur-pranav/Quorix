@@ -1,4 +1,4 @@
-"""Tune HDBSCAN's min_cluster_size on seeded data (ROADMAP Day 5).
+"""Tune HDBSCAN's min_cluster_size on seeded data.
 
 For each candidate size: run the full analysis (the whole window clustered once), then measure
 - topics and noise % per period,

@@ -1,6 +1,6 @@
-"""Breadth-first website crawler (SPEC sections 5.1 to 5.3).
+"""Breadth-first website crawler.
 
-BFS with a deque (O(1) popleft; list.pop(0) is O(n), SPEC section 9 #4), a `seen` set, same-site
+BFS with a deque (O(1) popleft; list.pop(0) is O(n)), a `seen` set, same-site
 links only, robots.txt, the SSRF guard on every request and redirect hop, a polite delay, and a
 size cap per page.
 """
@@ -59,7 +59,7 @@ class _Fetched:
 
 
 def site_key(url: str) -> str:
-    """`https://www.docs.example.com/x` -> `docs.example.com` (www. ignored, SPEC 5.1)."""
+    """`https://www.docs.example.com/x` -> `docs.example.com` (www. ignored)."""
     return (urlsplit(url).hostname or "").lower().removeprefix("www.")
 
 

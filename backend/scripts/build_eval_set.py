@@ -1,4 +1,4 @@
-"""Build the evaluation question set once with the LLM, from the org's indexed docs (SPEC section 8).
+"""Build the evaluation question set once with the LLM, from the org's indexed docs.
 
 - Answerable: pick random passages (one per section, spread over the docs) and have the LLM write
   ONE customer question each passage answers. Each item keeps its source (page URL + section

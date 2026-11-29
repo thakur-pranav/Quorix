@@ -1,4 +1,4 @@
-"""Ingestion pipeline (SPEC section 5.7): source -> pages/text -> chunks -> SQL + vectors.
+"""Ingestion pipeline: source -> pages/text -> chunks -> SQL + vectors.
 
 Runs as a background task after the request has returned, so it opens its OWN DB session
 (the request's session from get_db is already closed by then) and never raises.

@@ -16,7 +16,7 @@ export function verifyPassword(password: string, hash: string): Promise<boolean>
 /**
  * A real bcrypt hash of a random string, used when the email doesn't exist. Comparing against
  * it costs the same ~70 ms as a real check, so response time doesn't reveal which emails have
- * accounts (timing attack). The reference skipped bcrypt for unknown emails (SPEC section 9 #7).
+ * accounts (timing attack). Skipping bcrypt for unknown emails would make them answer faster.
  */
 let dummyHash: Promise<string> | undefined;
 

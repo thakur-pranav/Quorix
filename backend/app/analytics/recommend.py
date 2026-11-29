@@ -1,4 +1,4 @@
-"""Recommendations (SPEC section 7.12): turn a top topic into one concrete action.
+"""Recommendations: turn a top topic into one concrete action.
 
 Rules pick the CATEGORY (deterministic, explainable: "why FAQ?" has a one-line answer). The LLM
 only writes the WORDING, and its JSON is merged over templated defaults, so a failed or partial
@@ -39,7 +39,7 @@ class Draft:
 
 
 def choose_category(topic: TopicFacts, median_count: float) -> tuple[str, str]:
-    """SPEC 7.12 rules, in order. Returns (category, the rule that fired)."""
+    """The category rules, in order. Returns (category, the rule that fired)."""
     low_confidence = topic.mean_confidence < settings.low_confidence_threshold
     if low_confidence and topic.severity >= settings.category_product_severity and topic.trend == "emerging":
         return "product", "rule 1: low confidence + high severity + emerging"

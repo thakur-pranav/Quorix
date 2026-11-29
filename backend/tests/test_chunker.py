@@ -96,7 +96,7 @@ def test_long_section_uses_overlapping_windows() -> None:
 
 
 def test_no_redundant_tail_window() -> None:
-    """The reference emitted a third window (360-399) that the second already contained."""
+    """No third window (360-399) that the second already contains."""
     windows = list(_windows(words(400).split(), 220, 40))
     assert len(windows) == 2
 

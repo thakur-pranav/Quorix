@@ -1,4 +1,4 @@
-"""Run the evaluation on the committed question set and write the numbers for EXPERIMENTS.md.
+"""Run the evaluation on the committed question set and report the numbers.
 
 Four parts:
 1. Retrieval, no LLM: hit rate@1/3/5/8 and MRR over every answerable question (was the source

@@ -46,7 +46,7 @@ const insights = [
   },
 ];
 
-/** The public landing page (reference UI). Server component: no hooks, so no client JavaScript of its own. */
+/** The public landing page. Server component: no hooks, so no client JavaScript of its own. */
 export function LandingPage({ user }: { user: SafeUser | null }) {
   return (
     <div className="min-h-screen bg-white text-slate-950">

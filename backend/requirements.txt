@@ -1,4 +1,4 @@
-# Day 1: API, config, database, auth, tests
+# API, config, database, auth, tests
 fastapi==0.165.0
 uvicorn==0.54.0
 pydantic-settings==2.16.3
@@ -7,25 +7,25 @@ PyJWT==2.15.1
 pytest==9.2.0
 httpx==0.28.1
 
-# Day 2: ingestion (HTML, PDF, DOCX parsing; multipart uploads)
+# Ingestion (HTML, PDF, DOCX parsing; multipart uploads)
 beautifulsoup4==4.15.0
 pypdf==7.1.1
 python-docx==1.2.0
 python-multipart==0.0.34
 
-# Day 2: embeddings. Day 7: run all-MiniLM-L6-v2 on ONNX Runtime instead of PyTorch
+# Embeddings: all-MiniLM-L6-v2 on ONNX Runtime instead of PyTorch
 # (sentence-transformers): same vectors, ~2.5x less memory, so the API fits a 512 MB host.
 onnxruntime==1.32.0
 tokenizers==0.23.3
 huggingface_hub==2.4.0
 numpy==2.5.5
 
-# Day 5: analytics (UMAP for dimensionality reduction, HDBSCAN from scikit-learn)
+# Analytics (UMAP for dimensionality reduction, HDBSCAN from scikit-learn)
 umap-learn==0.6.0
 scikit-learn==1.9.1
 
-# Day 6: migrations and Postgres (psycopg 3; DATABASE_URL uses postgresql+psycopg://)
+# Migrations and Postgres (psycopg 3; DATABASE_URL uses postgresql+psycopg://)
 alembic==1.20.1
 psycopg[binary]==3.3.9
-# Day 6: vectors in Postgres (replaced Chroma: one database, one transaction)
+# Vectors in Postgres (one database, one transaction)
 pgvector==0.5.1

@@ -7,7 +7,7 @@ interface InsightTrendBadgeProps {
   className?: string;
 }
 
-/** Reference UI badge, extended to our five trend states (it had no baseline or recurring). */
+/** Trend badge for the five trend states (baseline, emerging, recurring, stable, declining). */
 const BADGES: Record<Trend, { label: string; icon: typeof Sparkles; className: string; hint: string }> = {
   emerging: {
     label: "Emerging",

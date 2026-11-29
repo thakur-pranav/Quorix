@@ -1,4 +1,4 @@
-"""SSRF guard (SPEC section 5.2): refuse URLs that point at internal addresses.
+"""SSRF guard: refuse URLs that point at internal addresses.
 
 Server-Side Request Forgery: a user gives us a URL, and *our server* fetches it. Without this
 check, `http://169.254.169.254/` (cloud metadata, often holding credentials), `http://localhost:8000`
@@ -7,7 +7,7 @@ or `http://10.0.0.5/admin` would let a customer read our private network through
 Checked for the start URL, every followed link and every redirect hop.
 Known limitation: DNS rebinding (the name resolves to a public IP here and to a private IP when
 the HTTP client connects a moment later). Closing it fully means pinning the checked IP in the
-connection; documented in docs/NOTES.md.
+connection (a custom transport); not done yet.
 """
 
 from __future__ import annotations

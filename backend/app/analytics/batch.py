@@ -1,4 +1,4 @@
-"""The analytics batch (SPEC section 7, with the Day 5 "topics over time" change).
+"""The analytics batch: cluster the window's questions into topics, follow them month to month.
 
 All questions of the window (the latest `analytics_window_months` months) are clustered ONCE.
 Each topic is then counted per month, giving one TopicCluster row per topic per month, linked

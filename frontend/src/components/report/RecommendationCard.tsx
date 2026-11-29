@@ -4,7 +4,7 @@ import { CheckCircle, HelpCircle, Lightbulb } from "lucide-react";
 import type { RecommendationCategory, RecommendationOut } from "@/lib/fastapi/types";
 import { formatGrowth, formatNumber } from "@/lib/formatters";
 
-/** Readable names for the category the backend's rules chose (SPEC 7.12). */
+/** Readable names for the category the backend's rules chose. */
 const CATEGORY: Record<RecommendationCategory, string> = {
   documentation: "Docs gap",
   product: "Product fix",

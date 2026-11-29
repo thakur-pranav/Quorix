@@ -1,4 +1,4 @@
-"""Tenant resolution: the organization comes ONLY from a verified JWT (SPEC section 2).
+"""Tenant resolution: the organization comes ONLY from a verified JWT.
 
 There is deliberately no X-Organization-Id header, query parameter or body field.
 Every failure is a 401 with the same generic message, so callers learn nothing about why.

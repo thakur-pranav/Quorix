@@ -1,4 +1,4 @@
-"""Evaluation API (SPEC section 4): the org's latest evaluation run.
+"""Evaluation API: the org's latest evaluation run.
 
 Runs are created by `scripts/run_evaluation.py` (LLM-heavy, minutes long), not by a request.
 Org-scoped like every other read: another org's runs are invisible.

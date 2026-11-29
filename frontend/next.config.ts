@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // Cache Components stays OFF: every page sits behind login and shows live, per-tenant data,
   // so there's nothing to prerender. Pages that read the session render per request.
   reactCompiler: true,
-  // Do not generate AGENTS.md: no AI-agent notes in the repo (ROADMAP "zip problems" #11).
+  // Don't generate AGENTS.md into the repo.
   agentRules: false,
   experimental: {
     serverActions: {

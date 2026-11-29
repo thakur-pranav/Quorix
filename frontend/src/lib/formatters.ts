@@ -1,5 +1,5 @@
 /**
- * Formatting utilities for Quorix metrics, dates, and values (from the reference UI, growth fixed).
+ * Formatting utilities for Quorix metrics, dates, and values.
  */
 
 export function formatPercent(value?: number | null): string {
@@ -22,8 +22,9 @@ export function formatConfidence(value?: number | null): string {
 }
 
 /**
- * Growth is always a ratio from the API (1.5 = +150%). The zip version only multiplied values
- * between -1 and 1, so +150% printed as "+2%". Capped like the backend's priority formula.
+ * Growth is always a ratio from the API (1.5 = +150%), so every value is multiplied by 100
+ * (multiplying only values between -1 and 1 would print +150% as "+2%"). Capped like the
+ * backend's priority formula.
  */
 export function formatGrowth(value?: number | null): string {
   if (value === undefined || value === null || Number.isNaN(value)) {

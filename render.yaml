@@ -3,7 +3,7 @@
 # they never live in git. The web app (Vercel), MongoDB (Atlas) and Postgres (Neon) are separate.
 #
 # Free plan: 512 MB RAM, so the embedding model runs on ONNX Runtime, not PyTorch
-# (docs/EXPERIMENTS.md, Day 7). It sleeps after 15 minutes idle and takes up to ~1 min to wake;
+# (same vectors, ~2.5x less memory). It sleeps after 15 minutes idle and takes up to ~1 min to wake;
 # the web app shows a "waking up" screen meanwhile.
 services:
   - type: web
@@ -37,6 +37,6 @@ services:
       - key: JUDGE_MODEL
         value: qwen/qwen3.8-27b
       - key: READ_ONLY_ORGS
-        value: org_demo # the public demo: read and chat, no changes (SPEC section 10)
+        value: org_demo # the public demo: read and chat, no changes
       - key: PORT
         value: "8000" # what the image listens on (docker-start.sh)

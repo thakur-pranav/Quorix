@@ -34,7 +34,7 @@ def test_health_is_public_and_camel_case(client: TestClient) -> None:
     assert res.json() == {"status": "ok", "indexedChunks": 0, "llmProvider": "none"}
 
 
-# --- Auth on protected routes (ROADMAP Day 1 tests) -----------------------------------------
+# --- Auth on protected routes ----------------------------------------------------------------
 
 
 @pytest.mark.parametrize(

@@ -22,7 +22,7 @@ from tests.test_rag import PASSWORD, REFUND, index
         ("0.85", 0.85),
         ("Score: 0.7", 0.7),
         ("0.85/1", 0.85),
-        ("0.85 / 1.00", 0.85),  # the reference read this as 0.851.00 → error → 0.0
+        ("0.85 / 1.00", 0.85),  # naive digit-joining reads 0.851.00 → error
         ("8/10", 0.8),
         ("4 out of 5", 0.8),
         (".5", 0.5),

@@ -1,4 +1,4 @@
-"""Sources API (SPEC section 4): list, create (website), upload (file), reindex, delete.
+"""Sources API: list, create (website), upload (file), reindex, delete.
 
 Every query filters by the caller's org; another org's source is a 404, never a 403.
 """

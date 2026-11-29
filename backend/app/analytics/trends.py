@@ -1,7 +1,7 @@
-"""Trends and ranking (SPEC sections 7.8 to 7.10).
+"""Trends and ranking.
 
 No matching step: the batch clusters the whole window once, so a topic's monthly counts are
-its own (docs/NOTES.md, Day 5). `cosine` stays for the tuning script's matching experiment.
+its own. `cosine` stays for the tuning script's matching experiment.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ def compute_growth(current: int, previous: int) -> float:
 
 
 def classify_trend(current: int, previous: int, growth: float, *, has_previous_period: bool) -> str:
-    """SPEC 7.9, checked in order. `baseline` fixes the zip's "every first-month topic is emerging"."""
+    """Checked in order. `baseline`: with no earlier period, a topic can't be called emerging yet."""
     if not has_previous_period:
         return "baseline"  # nothing to compare with yet
     if previous == 0 and current >= settings.topic_min_period_questions:

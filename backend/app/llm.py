@@ -1,4 +1,4 @@
-"""LLM adapter (SPEC section 6): `complete()` and `complete_json()` over Groq or Gemini.
+"""LLM adapter: `complete()` and `complete_json()` over Groq or Gemini.
 
 Strategy/adapter pattern: callers never know which provider answers. Every failure, from a
 timeout to a malformed body, becomes `LLMError`, so callers handle exactly one exception type.
@@ -109,7 +109,7 @@ def _post_json(url: str, headers: dict[str, str], payload: dict[str, Any]) -> di
 def _groq(system: str, user: str, temperature: float, max_tokens: int, json_mode: bool, model: str | None) -> str:
     if settings.groq_api_key is None or not settings.groq_model:
         raise LLMError("Groq is not configured")
-    # Only parameters every Groq chat model accepts (SPEC section 9 #6).
+    # Only parameters every Groq chat model accepts (some reject reasoning_effort).
     payload: dict[str, Any] = {
         "model": model or settings.groq_model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],

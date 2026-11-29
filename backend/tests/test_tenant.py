@@ -45,7 +45,7 @@ def test_no_token_is_401_with_bearer_challenge() -> None:
 
 
 def test_org_header_is_ignored_entirely() -> None:
-    """The old project's bug: a header alone must never grant access."""
+    """A tenant header alone (X-Organization-Id) must never grant access."""
     assert client.get("/whoami", headers={"X-Organization-Id": "org_victim"}).status_code == 401
 
     res = client.get(

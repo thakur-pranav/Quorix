@@ -6,7 +6,7 @@ from app.analytics.trends import classify_trend, compute_growth, cosine, priorit
 
 
 def test_priority_matches_the_spec_example() -> None:
-    """SPEC 7.10: count 9, max 20, growth 1.25, confidence 0.35, severity 0.55 → 0.505."""
+    """Worked example: count 9, max 20, growth 1.25, confidence 0.35, severity 0.55 → 0.505."""
     assert priority(9, 20, 1.25, 0.35, 0.55) == pytest.approx(0.505)
 
 
@@ -19,13 +19,13 @@ def test_priority_squashes_growth_and_clamps() -> None:
 @pytest.mark.parametrize(
     ("current", "previous", "has_previous_period", "expected"),
     [
-        (30, 0, False, "baseline"),  # first period: nothing to compare with (the zip said "emerging")
+        (30, 0, False, "baseline"),  # first period: nothing to compare with yet
         (12, 0, True, "emerging"),  # new topic, already a real cluster
         (40, 15, True, "emerging"),  # growth 1.67 from a small base (≤ 25)
         (60, 30, True, "recurring"),  # doubled, but the base was too big to call it emerging
         (25, 30, True, "recurring"),  # ≥ 70% of last time
         (18, 30, True, "stable"),  # between 50% and 70%
-        (14, 30, True, "declining"),  # under half of last time (the zip had no such state)
+        (14, 30, True, "declining"),  # under half of last time
     ],
 )
 def test_classify_trend_covers_every_state(current: int, previous: int, has_previous_period: bool, expected: str) -> None:

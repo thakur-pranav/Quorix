@@ -1,4 +1,4 @@
-"""Pydantic request and response models (SPEC section 4).
+"""Pydantic request and response models (the API contract, camelCase JSON).
 
 Python fields are snake_case; JSON is camelCase (the frontend contract).
 Schemas for analytics and evaluation are added on the day their routes are built.
@@ -49,7 +49,7 @@ class SourceCreate(RequestModel):
     """POST /sources. Only websites here; files go through POST /sources/upload."""
 
     kind: Literal["website"]
-    location: HttpUrl  # http(s) only; the SSRF check runs in the router (Day 2)
+    location: HttpUrl  # http(s) only; the SSRF check runs in the router
     label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
 
 
@@ -92,7 +92,7 @@ class ChatResponse(CamelModel):
     citations: list[Citation] = Field(default_factory=list, max_length=5)
 
 
-# --- Analytics (SPEC sections 4 and 7) ------------------------------------------------------
+# --- Analytics ------------------------------------------------------------------------------
 
 class TopicOut(CamelModel):
     id: str
@@ -196,7 +196,7 @@ class OverviewOut(CamelModel):
     low_confidence_threshold: float
 
 
-# --- Evaluation (SPEC sections 4 and 8) -----------------------------------------------------
+# --- Evaluation -----------------------------------------------------------------------------
 
 
 class EvaluationFailure(CamelModel):

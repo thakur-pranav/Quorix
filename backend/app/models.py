@@ -1,4 +1,4 @@
-"""ORM models: the 9 tables from SPEC section 3.
+"""ORM models: the 9 tables.
 
 Every table has a non-null `organization_id`, indexed as the leading column of a composite
 index, and every query must filter by it.
@@ -155,7 +155,7 @@ class Message(Base):
     )
     role: Mapped[str] = mapped_column(String(16))  # customer | assistant
     text: Mapped[str] = mapped_column(Text)
-    # Retrieval-based confidence, computed before generation (SPEC section 6).
+    # Retrieval-based confidence, computed before generation.
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     retrieved_chunk_ids: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     retrieved_scores: Mapped[list[float] | None] = mapped_column(JSON, nullable=True)
@@ -165,7 +165,7 @@ class Message(Base):
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
 
 
-# --- Analytics (written by the monthly batch, SPEC section 7) -------------------------------
+# --- Analytics (written by the monthly batch) ---------------------------------------------
 
 
 class TopicCluster(Base):
@@ -262,7 +262,7 @@ class Recommendation(Base):
     report: Mapped[Report] = relationship(back_populates="recommendations")
 
 
-# --- Evaluation (SPEC section 8) ------------------------------------------------------------
+# --- Evaluation ----------------------------------------------------------------------------
 
 
 class EvaluationRun(Base):
@@ -273,7 +273,7 @@ class EvaluationRun(Base):
     organization_id: Mapped[str] = _org_column()
     ran_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     question_count: Mapped[int] = mapped_column(Integer, default=0)
-    # Judge calls that failed are left out of the averages, not counted as 0 (SPEC section 9 #9).
+    # Judge calls that failed are left out of the averages, not counted as 0.
     failed_judgements: Mapped[int] = mapped_column(Integer, default=0)
     # None when every judgement for that metric failed.
     faithfulness: Mapped[float | None] = mapped_column(Float, nullable=True)

@@ -1,4 +1,4 @@
-"""Topic discovery (SPEC sections 7.1 to 7.5): embeddings → UMAP → HDBSCAN → keywords → names.
+"""Topic discovery: embeddings → UMAP → HDBSCAN → keywords → names.
 
 Why this pipeline:
 - 384-dimensional embeddings suffer from the curse of dimensionality: distances become similar,

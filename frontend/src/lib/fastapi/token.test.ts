@@ -13,7 +13,7 @@ const user: SafeUser = {
   organizationId: "org_3f1c2b9d-3e4a-4012-8456-789abcdef012",
 };
 
-describe("signServiceToken (SPEC section 2 contract)", () => {
+describe("signServiceToken (the contract FastAPI verifies)", () => {
   it("produces exactly the claims FastAPI's get_tenant() verifies", async () => {
     const token = await signServiceToken(user);
     const { payload } = await jwtVerify(token, new TextEncoder().encode(process.env.BACKEND_JWT_SECRET), {

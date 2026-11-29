@@ -202,7 +202,7 @@ def test_groq_payload_only_has_supported_parameters(groq, sleeps) -> None:
     llm.complete_json("q", "sys")
     body = json.loads(seen[0].content)
     assert set(body) == {"model", "messages", "temperature", "max_completion_tokens", "response_format"}
-    assert "reasoning_effort" not in body  # the reference sent it to models that reject it
+    assert "reasoning_effort" not in body  # some models reject it
     assert seen[0].headers["authorization"] == "Bearer gsk_test_key"
 
 

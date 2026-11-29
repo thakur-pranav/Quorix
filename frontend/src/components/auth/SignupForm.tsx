@@ -21,10 +21,10 @@ import { type RegisterInput, registerSchema } from "@/lib/validations/auth";
 const FIELDS = ["name", "email", "organizationName", "password", "confirmPassword"] as const;
 
 /**
- * The reference UI's signup form, wired to our registerAction: Zod validates here, the server
+ * The signup form, wired to registerAction: Zod validates here, the server
  * action validates again, creates the user and organization (the org id is generated on the
- * server, never chosen by the client) and redirects. The reference's terms checkbox is left out:
- * there are no terms to agree to, and a checkbox the server never checks protects nothing.
+ * server, never chosen by the client) and redirects. No terms checkbox: there are no terms to
+ * agree to, and a checkbox the server never checks protects nothing.
  */
 export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);

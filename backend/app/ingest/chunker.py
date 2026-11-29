@@ -1,4 +1,4 @@
-"""Turn pages and files into retrievable chunks (SPEC section 5.4).
+"""Turn pages and files into retrievable chunks.
 
 HTML: split at h1-h4 and keep the heading path ("Billing › Refunds"), so every chunk says
 where it came from. Files: split at blank lines, with the file label as the heading path.

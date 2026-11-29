@@ -7,7 +7,7 @@
  *     pnpm demo:user
  *
  * It reuses the app's own User model, password hashing and signup validation, so the demo login
- * follows exactly the rules a real signup does. Read-only enforcement for the demo account is Day 7.
+ * follows exactly the rules a real signup does. Read-only: list the org in READ_ONLY_ORGS.
  */
 import mongoose from "mongoose";
 

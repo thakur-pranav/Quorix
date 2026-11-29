@@ -42,7 +42,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PORT=8000
 
 # A non-root user: if the app is ever compromised, it can't modify the image or the system.
-# uid 1000 because Hugging Face Spaces runs containers as uid 1000; it owns /app/data.
+# uid 1000, the conventional first non-root user; it owns /app/data.
 RUN useradd --uid 1000 --home /app quorix
 
 COPY --from=builder /opt/venv /opt/venv

@@ -16,9 +16,8 @@ interface ProfileCardProps {
 }
 
 /**
- * The reference UI's profile layout, with real data. Its services, verification and subscription
- * fields described features Quorix doesn't have, so those cards show what the workspace really
- * holds instead: sources, indexed chunks, this month's questions and topics.
+ * The profile page, with real data: what the workspace holds (sources, indexed chunks, this
+ * month's questions and topics) and the organization it belongs to.
  */
 export function ProfileCard({ user, sources, questionsThisMonth, topicsThisMonth }: ProfileCardProps) {
   const stats: [string, string][] = [

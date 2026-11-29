@@ -30,7 +30,7 @@ def test_top_k_limits_the_results(db: Session) -> None:
 
 
 def test_one_org_never_sees_another_orgs_chunks(db: Session) -> None:
-    """ROADMAP Day 2 test: tenant isolation in the vector search."""
+    """Tenant isolation in the vector search."""
     add_chunk(db, "chk_mine", "refunds take five business days", "org_a")
     add_chunk(db, "chk_theirs", "refunds take five business days", "org_b")  # identical text
     query = embeddings.embed_one("refunds take five business days")

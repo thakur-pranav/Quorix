@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { AUTH_REDIRECT_TIMEOUT } from "./helpers";
 
 /**
- * The ROADMAP Day 4 journey: sign up → (sign out) → log in → ask a question.
+ * The core journey: sign up → (sign out) → log in → ask a question.
  * A brand-new workspace has no sources, so the honest answer is "nothing indexed yet",
  * which proves the full chain: browser → server action → signed service token → FastAPI.
  */

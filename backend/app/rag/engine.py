@@ -1,4 +1,4 @@
-"""RAG chat (SPEC section 6): question -> org-scoped retrieval -> confidence -> answer.
+"""RAG chat: question -> org-scoped retrieval -> confidence -> answer.
 
 Confidence comes from retrieval similarity and is computed BEFORE generation, so it measures
 "did we find relevant docs", never the LLM's opinion of itself. Below the threshold we don't

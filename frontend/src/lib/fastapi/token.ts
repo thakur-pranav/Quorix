@@ -5,7 +5,7 @@ import { SignJWT } from "jose";
 import { getEnv } from "@/lib/env";
 import type { SafeUser } from "@/models/user";
 
-/** SPEC section 2: the token contract FastAPI's get_tenant() verifies. */
+/** The token contract FastAPI's get_tenant() verifies. */
 export const SERVICE_TOKEN_TTL_SECONDS = 60;
 export const SERVICE_ISSUER = "quorix-web";
 export const SERVICE_AUDIENCE = "quorix-api";

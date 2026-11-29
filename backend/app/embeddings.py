@@ -1,4 +1,4 @@
-"""Sentence embeddings (SPEC section 5.5): all-MiniLM-L6-v2, run locally, lazy-loaded.
+"""Sentence embeddings: all-MiniLM-L6-v2, run locally, lazy-loaded.
 
 Text -> a vector of floats where similar meaning means a similar direction. Vectors are
 L2-normalised (length 1), so cosine similarity is just the dot product.
@@ -70,7 +70,7 @@ def _get_model() -> tuple[Tokenizer, onnxruntime.InferenceSession]:
 
 
 def dimension() -> int:
-    """Vector size, read from the model (384 for MiniLM), never hard-coded (SPEC section 9 #5)."""
+    """Vector size, read from the model (384 for MiniLM), never hard-coded."""
     _, session = _get_model()
     size = session.get_outputs()[0].shape[-1]  # [batch, tokens, hidden]: hidden is a fixed int
     if not isinstance(size, int):

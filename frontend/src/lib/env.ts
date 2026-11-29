@@ -4,8 +4,8 @@ import { z } from "zod";
 
 /**
  * Server environment, validated once. Called from instrumentation.ts at server startup, so a
- * missing or short secret stops the app before it serves a single request (CLAUDE.md rule:
- * no fallback secrets, at least 32 characters).
+ * missing or short secret stops the app before it serves a single request (no fallback
+ * secrets, at least 32 characters).
  */
 const secret = (name: string) =>
   z.string({ error: `${name} is required` }).min(32, `${name} must be at least 32 characters`);

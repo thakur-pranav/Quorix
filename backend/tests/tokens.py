@@ -1,4 +1,4 @@
-"""Test helper: sign service tokens exactly like the Next.js server will (SPEC section 2).
+"""Test helper: sign service tokens exactly like the Next.js server does.
 
 Imports only PyJWT, never `app`, so conftest.py can import it before the app's settings load.
 """

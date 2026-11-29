@@ -1,5 +1,5 @@
 # Runs on every push to main and every pull request.
-# Note the folder: .github/workflows (plural). The reference used "workflow", so it never ran.
+# Note the folder: .github/workflows (plural). GitHub ignores workflows anywhere else.
 name: CI
 
 on:

@@ -1,4 +1,4 @@
-"""Reference-free RAG evaluation (SPEC section 8): three RAGAS-style metrics with an LLM judge.
+"""Reference-free RAG evaluation: three RAGAS-style metrics with an LLM judge.
 
 - Faithfulness: are the answer's claims supported by the retrieved passages? (the generator)
 - Answer relevance: does the answer address the question? (the generator)
@@ -10,9 +10,9 @@ the `ragas` package: three metric definitions don't justify its LangChain depend
 
 Judge output is untrusted. It's asked for JSON with a reason BEFORE the score (reasoning first
 makes judges more accurate, and the reason makes hand-checking possible). If the reply isn't
-JSON, the SPEC's regex reads the first number from the raw text. A failed or unreadable
-judgement is None: left out of the averages and counted, never scored as 0 (the reference
-turned "0.85 / 1.00" into 0.0 and averaged failures in as zeros).
+JSON, a regex reads the first number from the raw text. A failed or unreadable judgement is
+None: left out of the averages and counted, never scored as 0 (a naive parser turns
+"0.85 / 1.00" into an error, and averaging failures in as zeros drags every metric down).
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ METRICS = ("faithfulness", "answer_relevance", "context_relevance")
 JUDGE_SYSTEM = """You are a strict evaluator of a customer support assistant. Think about the \
 case, then reply with JSON only, the reason first: {"reason": "<one sentence>", "score": <number from 0 to 1>}"""
 
-# Each metric gets a described scale: a bare "rate 0 to 1" inflates (Day 5, severity).
+# Each metric gets a described scale: a bare "rate 0 to 1" inflates (as measured for severity).
 PROMPTS = {
     "faithfulness": (
         "Passages:\n{context}\n\nAnswer:\n{answer}\n\n"
@@ -60,7 +60,7 @@ PROMPTS = {
     ),
 }
 
-_NUMBER = re.compile(r"\d*\.?\d+")  # SPEC section 8
+_NUMBER = re.compile(r"\d*\.?\d+")  # the first number
 _FRACTION = re.compile(r"(\d*\.?\d+)\s*(?:/|out of)\s*(\d*\.?\d+)", re.IGNORECASE)
 
 
@@ -104,7 +104,7 @@ def judge(prompt: str) -> Judgement:
     try:
         data = llm.parse_json_object(raw)
     except llm.LLMError:
-        return Judgement(parse_score(raw), "")  # not JSON: the SPEC regex on the raw text
+        return Judgement(parse_score(raw), "")  # not JSON: the number regex on the raw text
     return Judgement(parse_score(data.get("score")), str(data.get("reason", "")).strip()[:300])
 
 
