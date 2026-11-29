@@ -8,7 +8,14 @@ from fastapi.testclient import TestClient
 from app.config import settings
 from tests.tokens import auth_header
 
-DEMO, OTHER = auth_header(org="org_demo"), auth_header(org="org_other")
+
+# Functions, not constants: a token made at import (collection) time would expire mid-run.
+def as_demo() -> dict[str, str]:
+    return auth_header(org="org_demo")
+
+
+def as_other() -> dict[str, str]:
+    return auth_header(org="org_other")
 
 WRITES = [
     ("post", "/api/sources", {"json": {"location": "https://docs.example.com"}}),
@@ -26,19 +33,19 @@ def demo_is_read_only(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.parametrize(("method", "path", "kwargs"), WRITES, ids=[f"{m} {p}" for m, p, _ in WRITES])
 def test_every_write_route_is_refused_for_a_read_only_org(client: TestClient, method: str, path: str, kwargs: dict) -> None:
-    res = getattr(client, method)(path, headers=DEMO, **kwargs)
+    res = getattr(client, method)(path, headers=as_demo(), **kwargs)
     assert res.status_code == 403  # authenticated, but not allowed: not 401
     assert res.json()["detail"] == "The demo workspace is read-only."
 
 
 def test_reading_and_chat_still_work(client: TestClient) -> None:
-    assert client.get("/api/sources", headers=DEMO).status_code == 200
-    assert client.get("/api/overview", headers=DEMO).status_code == 200
-    assert client.post("/api/chat", headers=DEMO, json={"question": "Refunds?", "sessionId": "s1"}).status_code == 200
+    assert client.get("/api/sources", headers=as_demo()).status_code == 200
+    assert client.get("/api/overview", headers=as_demo()).status_code == 200
+    assert client.post("/api/chat", headers=as_demo(), json={"question": "Refunds?", "sessionId": "s1"}).status_code == 200
 
 
 def test_other_orgs_can_still_write(client: TestClient) -> None:
-    assert client.post("/api/analytics/run", headers=OTHER, json={}).status_code == 202
+    assert client.post("/api/analytics/run", headers=as_other(), json={}).status_code == 202
 
 
 def test_the_setting_parses_a_comma_list() -> None:

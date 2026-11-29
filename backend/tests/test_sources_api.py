@@ -18,7 +18,15 @@ from app.models import Chunk
 from tests.tokens import auth_header
 
 TEXT = " ".join(f"word{i}" for i in range(40))
-A, B = auth_header(org="org_a"), auth_header(org="org_b")
+
+
+# Functions, not constants: a token made at import (collection) time would expire mid-run.
+def as_org_a() -> dict[str, str]:
+    return auth_header(org="org_a")
+
+
+def as_org_b() -> dict[str, str]:
+    return auth_header(org="org_b")
 
 
 @pytest.fixture(autouse=True)
@@ -33,26 +41,26 @@ def offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(settings, "upload_dir", str(tmp_path / "uploads"))
 
 
-def upload(client: TestClient, name: str, data: bytes, headers: dict[str, str] = A):
-    return client.post("/api/sources/upload", headers=headers, files={"file": (name, io.BytesIO(data))})
+def upload(client: TestClient, name: str, data: bytes, headers: dict[str, str] | None = None):
+    return client.post("/api/sources/upload", headers=headers or as_org_a(), files={"file": (name, io.BytesIO(data))})
 
 
 # --- Create (website) -----------------------------------------------------------------------
 
 
 def test_create_website_returns_201_queued_then_becomes_ready(client: TestClient) -> None:
-    res = client.post("/api/sources", headers=A, json={"kind": "website", "location": "https://docs.example.com"})
+    res = client.post("/api/sources", headers=as_org_a(), json={"kind": "website", "location": "https://docs.example.com"})
     assert res.status_code == 201
     body = res.json()
     assert body["status"] == "queued" and body["label"] == "docs.example.com"
 
     # TestClient runs background tasks before returning, so ingestion has finished by now.
-    [listed] = client.get("/api/sources", headers=A).json()
+    [listed] = client.get("/api/sources", headers=as_org_a()).json()
     assert listed["status"] == "ready" and listed["chunkCount"] == 1 and listed["pageCount"] == 1
 
 
 def test_create_rejects_internal_url_with_400(client: TestClient) -> None:
-    res = client.post("/api/sources", headers=A, json={"kind": "website", "location": "http://127.0.0.1:8000"})
+    res = client.post("/api/sources", headers=as_org_a(), json={"kind": "website", "location": "http://127.0.0.1:8000"})
     assert res.status_code == 400
     assert "not allowed" in res.json()["detail"]
 
@@ -60,7 +68,7 @@ def test_create_rejects_internal_url_with_400(client: TestClient) -> None:
 def test_create_rejects_client_sent_org_with_422(client: TestClient) -> None:
     res = client.post(
         "/api/sources",
-        headers=A,
+        headers=as_org_a(),
         json={"kind": "website", "location": "https://docs.example.com", "organizationId": "org_b"},
     )
     assert res.status_code == 422
@@ -82,7 +90,7 @@ def test_upload_text_file_is_stored_under_random_name_and_indexed(client: TestCl
 
     stored = list(Path(settings.upload_dir).iterdir())
     assert [p.name for p in stored] == [f"{body['id']}.md"]  # not the client's file name
-    assert client.get("/api/sources", headers=A).json()[0]["status"] == "ready"
+    assert client.get("/api/sources", headers=as_org_a()).json()[0]["status"] == "ready"
 
 
 @pytest.mark.parametrize(
@@ -110,14 +118,14 @@ def test_upload_rejects_files_over_the_limit(client: TestClient, monkeypatch: py
 # --- Reindex and delete ---------------------------------------------------------------------
 
 
-def _create(client: TestClient, headers: dict[str, str] = A) -> str:
-    res = client.post("/api/sources", headers=headers, json={"kind": "website", "location": "https://docs.example.com"})
+def _create(client: TestClient, headers: dict[str, str] | None = None) -> str:
+    res = client.post("/api/sources", headers=headers or as_org_a(), json={"kind": "website", "location": "https://docs.example.com"})
     return str(res.json()["id"])
 
 
 def test_reindex_returns_200_and_replaces_chunks(client: TestClient, db: Session) -> None:
     source_id = _create(client)
-    res = client.post(f"/api/sources/{source_id}/reindex", headers=A)
+    res = client.post(f"/api/sources/{source_id}/reindex", headers=as_org_a())
     assert res.status_code == 200
     assert len(db.scalars(select(Chunk)).all()) == 1  # replaced, not appended
 
@@ -128,15 +136,15 @@ def test_reindex_while_in_progress_is_409(client: TestClient, db: Session) -> No
 
     db.get(Source, source_id).status = "crawling"  # type: ignore[union-attr]
     db.commit()
-    assert client.post(f"/api/sources/{source_id}/reindex", headers=A).status_code == 409
+    assert client.post(f"/api/sources/{source_id}/reindex", headers=as_org_a()).status_code == 409
 
 
 def test_delete_removes_source_chunks_vectors_and_file(client: TestClient, db: Session) -> None:
     source_id = upload(client, "notes.txt", TEXT.encode()).json()["id"]
     assert vector_store.count(db, "org_a") == 1
 
-    assert client.delete(f"/api/sources/{source_id}", headers=A).status_code == 204
-    assert client.get("/api/sources", headers=A).json() == []
+    assert client.delete(f"/api/sources/{source_id}", headers=as_org_a()).status_code == 204
+    assert client.get("/api/sources", headers=as_org_a()).json() == []
     assert db.scalars(select(Chunk)).all() == []
     assert vector_store.count(db, "org_a") == 0
     assert list(Path(settings.upload_dir).iterdir()) == []
@@ -144,10 +152,10 @@ def test_delete_removes_source_chunks_vectors_and_file(client: TestClient, db: S
 
 @pytest.mark.parametrize("action", ["reindex", "delete"])
 def test_another_orgs_source_is_404(client: TestClient, action: str) -> None:
-    source_id = _create(client, headers=A)
+    source_id = _create(client, headers=as_org_a())
     if action == "reindex":
-        res = client.post(f"/api/sources/{source_id}/reindex", headers=B)
+        res = client.post(f"/api/sources/{source_id}/reindex", headers=as_org_b())
     else:
-        res = client.delete(f"/api/sources/{source_id}", headers=B)
+        res = client.delete(f"/api/sources/{source_id}", headers=as_org_b())
     assert res.status_code == 404  # not 403: org B can't even learn that it exists
-    assert len(client.get("/api/sources", headers=A).json()) == 1  # untouched
+    assert len(client.get("/api/sources", headers=as_org_a()).json()) == 1  # untouched

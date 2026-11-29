@@ -12,7 +12,14 @@ from app.models import Chunk, Message, Source
 from tests.test_batch import ask
 from tests.tokens import auth_header
 
-A, B = auth_header(org="org_a"), auth_header(org="org_b")
+
+# Functions, not constants: a token made at import (collection) time would expire mid-run.
+def as_org_a() -> dict[str, str]:
+    return auth_header(org="org_a")
+
+
+def as_org_b() -> dict[str, str]:
+    return auth_header(org="org_b")
 pytestmark = pytest.mark.filterwarnings("ignore:Spectral initialisation failed:UserWarning")
 
 
@@ -33,14 +40,14 @@ def analysed(client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch) -
         message.retrieved_chunk_ids, message.retrieved_scores = ["chk_refundpage1"], [0.3]
     db.commit()
 
-    res = client.post("/api/analytics/run", headers=A, json={})
+    res = client.post("/api/analytics/run", headers=as_org_a(), json={})
     assert res.status_code == 202
     assert res.json() == {"status": "queued", "periods": ["2026-09", "2026-10"]}
     return client
 
 
 def test_overview(analysed: TestClient) -> None:
-    body = analysed.get("/api/overview", headers=A).json()
+    body = analysed.get("/api/overview", headers=as_org_a()).json()
     assert body["period"] == "2026-10"
     assert (body["queryCount"], body["topicCount"], body["emergingCount"]) == (34, 3, 1)
     assert body["unansweredRate"] == pytest.approx(20 / 34, abs=1e-4)
@@ -53,13 +60,13 @@ def test_overview(analysed: TestClient) -> None:
 
 
 def test_insights_list_and_detail(analysed: TestClient) -> None:
-    topics = analysed.get("/api/insights", headers=A).json()
+    topics = analysed.get("/api/insights", headers=as_org_a()).json()
     assert [t["rank"] for t in topics] == [1, 2, 3]
     assert {t["period"] for t in topics} == {"2026-10"}
     refund = next(t for t in topics if "refund" in t["keywords"])
     assert refund["trend"] == "emerging"
 
-    detail = analysed.get(f"/api/insights/{refund['id']}", headers=A).json()
+    detail = analysed.get(f"/api/insights/{refund['id']}", headers=as_org_a()).json()
     assert [h["period"] for h in detail["history"]] == ["2026-09", "2026-10"]
     assert [h["queryCount"] for h in detail["history"]] == [8, 20]
     assert len(detail["memberQueries"]) == 20
@@ -69,26 +76,26 @@ def test_insights_list_and_detail(analysed: TestClient) -> None:
 
 
 def test_reports(analysed: TestClient) -> None:
-    latest = analysed.get("/api/reports/latest", headers=A).json()
+    latest = analysed.get("/api/reports/latest", headers=as_org_a()).json()
     assert latest["period"] == "2026-10" and latest["summary"]
     assert 1 <= len(latest["recommendations"]) <= 6
     assert {"headline", "category", "supportingQueries", "expectedEffect"} <= set(latest["recommendations"][0])
-    assert [r["period"] for r in analysed.get("/api/reports", headers=A).json()] == ["2026-10", "2026-09"]
+    assert [r["period"] for r in analysed.get("/api/reports", headers=as_org_a()).json()] == ["2026-10", "2026-09"]
 
 
 def test_other_orgs_see_nothing(analysed: TestClient) -> None:
-    topic_id = analysed.get("/api/insights", headers=A).json()[0]["id"]
-    assert analysed.get(f"/api/insights/{topic_id}", headers=B).status_code == 404
-    assert analysed.get("/api/insights", headers=B).json() == []
-    assert analysed.get("/api/reports/latest", headers=B).status_code == 404
-    empty = analysed.get("/api/overview", headers=B).json()
+    topic_id = analysed.get("/api/insights", headers=as_org_a()).json()[0]["id"]
+    assert analysed.get(f"/api/insights/{topic_id}", headers=as_org_b()).status_code == 404
+    assert analysed.get("/api/insights", headers=as_org_b()).json() == []
+    assert analysed.get("/api/reports/latest", headers=as_org_b()).status_code == 404
+    empty = analysed.get("/api/overview", headers=as_org_b()).json()
     assert empty["queryCount"] == 0 and empty["confidenceHistogram"] == []
 
 
 def test_run_validation(client: TestClient) -> None:
     assert client.post("/api/analytics/run", json={}).status_code == 401
     # One run always covers the whole window: a per-month option would split topics again.
-    assert client.post("/api/analytics/run", headers=A, json={"period": "2026-10"}).status_code == 422
-    nothing = client.post("/api/analytics/run", headers=A, json={})
+    assert client.post("/api/analytics/run", headers=as_org_a(), json={"period": "2026-10"}).status_code == 422
+    nothing = client.post("/api/analytics/run", headers=as_org_a(), json={})
     assert nothing.status_code == 202 and nothing.json()["periods"] == []  # no questions: nothing queued
-    assert client.get("/api/reports/latest", headers=A).json()["detail"].startswith("No report yet")
+    assert client.get("/api/reports/latest", headers=as_org_a()).json()["detail"].startswith("No report yet")
