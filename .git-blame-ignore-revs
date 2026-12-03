@@ -1,0 +1,5 @@
+# Commits that only reformat code: `git blame` (and GitHub's blame view) skips them, so each line
+# still shows the commit that actually wrote it. Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the backend with ruff (layout only, no behaviour change)
+710411078ccc60368060f2d2a1adbf6ea452eb02

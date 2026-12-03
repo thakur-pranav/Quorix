@@ -149,7 +149,7 @@ corepack pnpm dev                        # http://localhost:3000
 
 ## Testing and CI
 
-- **Backend:** 330 pytest cases, run twice in CI, once on SQLite and once on Postgres with pgvector, plus an embedding-parity test that loads the real model.
+- **Backend:** ruff lint and format checks, then 330 pytest cases, run twice in CI, once on SQLite and once on Postgres with pgvector, plus an embedding-parity test that loads the real model.
 - **Web app:** lint, type checks, 49 unit tests (Vitest), and a production build.
 - **End to end:** 9 Playwright tests run in a real browser against the full Docker Compose stack in CI (plus an opt-in test that crawls a real docs site). They cover sign-up, chat, every analytics page, the empty states, tenant isolation (another organization gets not-found for a real topic id) and the read-only demo. The same suite runs against the live site with `E2E_BASE_URL`.
 - **Deploys:** the API deploys only after CI passes (Render Blueprint, `render.yaml`); the web app deploys on every push to `main`.

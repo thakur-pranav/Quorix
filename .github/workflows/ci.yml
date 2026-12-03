@@ -47,12 +47,22 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        # Rules and line length in pyproject.toml. Fast (well under a second), so it runs first.
+        run: ruff check --output-format=github .
+
+      - name: Check formatting (ruff)
+        # Fails if any file isn't formatted; fix locally with `ruff format .`.
+        run: ruff format --check .
 
       - name: Run tests (SQLite)
         # No real secrets needed: tests/conftest.py sets a test secret and an in-memory database.
