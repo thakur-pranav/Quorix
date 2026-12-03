@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 
 import { requireUser } from "@/lib/auth";
+import { clientIp } from "@/lib/chat-limit";
+import { checkChatLimit } from "@/lib/chat-limit-store";
 import { isReadOnlyOrg, READ_ONLY_MESSAGE } from "@/lib/read-only";
 import { BackendError, fastapi } from "@/lib/fastapi/client";
 import type { ActionResult, ChatResponse, SourceOut } from "@/lib/fastapi/types";
@@ -78,9 +81,12 @@ export async function deleteSourceAction(sourceId: string): Promise<ActionResult
 }
 
 export async function askQuestionAction(input: { question: string; sessionId: string }): Promise<ActionResult<ChatResponse>> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = chatSchema.safeParse(input);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
+  // After validation (malformed input isn't counted), before the backend (a refused question costs nothing).
+  const limited = await checkChatLimit(user, clientIp(await headers()));
+  if (limited) return { success: false, error: limited };
   return run(() => fastapi<ChatResponse>("/chat", { method: "POST", json: parsed.data }));
 }
 

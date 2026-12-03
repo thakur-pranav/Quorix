@@ -73,6 +73,7 @@ flowchart LR
 
 - **The organization comes only from a verified JWT.** The web app signs a fresh 60-second HS256 token for every API call, checked for signature, issuer, audience and expiry; the API never reads a tenant from a header, query parameter or request body. Every SQL query is filtered by `organization_id`, and another organization's resource returns **404**, so ids can't be probed.
 - **Accounts:** bcrypt password hashes, HTTP-only `SameSite=Lax` session cookies, and a login rate limit (5 failed attempts per 15 minutes, expired by a MongoDB TTL index).
+- **Chat rate limits:** every answer can be an LLM call, so chat is limited to 20 questions per 10 minutes per user. On the shared demo account the limit is per visitor (user and IP), under a ceiling of 300 questions a day for the whole demo, so one script can't use up the LLM quota for everyone.
 - **Validation everywhere:** Zod on every form and again in every server action (server actions are public endpoints); Pydantic on every API input, rejecting unknown fields.
 - **No fallback secrets:** both apps refuse to start in production if a secret is missing or shorter than 32 characters.
 - **Read-only demo:** the public demo organization can read and chat, but any write returns 403 from the API itself, not just a hidden button.
@@ -149,7 +150,7 @@ corepack pnpm dev                        # http://localhost:3000
 ## Testing and CI
 
 - **Backend:** 330 pytest cases, run twice in CI, once on SQLite and once on Postgres with pgvector, plus an embedding-parity test that loads the real model.
-- **Web app:** lint, type checks, 42 unit tests (Vitest), and a production build.
+- **Web app:** lint, type checks, 49 unit tests (Vitest), and a production build.
 - **End to end:** 9 Playwright tests run in a real browser against the full Docker Compose stack in CI (plus an opt-in test that crawls a real docs site). They cover sign-up, chat, every analytics page, the empty states, tenant isolation (another organization gets not-found for a real topic id) and the read-only demo. The same suite runs against the live site with `E2E_BASE_URL`.
 - **Deploys:** the API deploys only after CI passes (Render Blueprint, `render.yaml`); the web app deploys on every push to `main`.
 
