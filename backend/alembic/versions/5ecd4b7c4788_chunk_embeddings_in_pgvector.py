@@ -33,7 +33,11 @@ def upgrade() -> None:
         op.execute("CREATE EXTENSION IF NOT EXISTS vector")
     with op.batch_alter_table("chunks", schema=None) as batch_op:
         batch_op.add_column(
-            sa.Column("embedding", sa.JSON(none_as_null=True).with_variant(Vector(EMBEDDING_DIMENSION), "postgresql"), nullable=True)
+            sa.Column(
+                "embedding",
+                sa.JSON(none_as_null=True).with_variant(Vector(EMBEDDING_DIMENSION), "postgresql"),
+                nullable=True,
+            )
         )
 
 

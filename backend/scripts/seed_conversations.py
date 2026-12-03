@@ -96,7 +96,9 @@ def reset(org: str) -> None:
     print(f"reset: removed synthetic conversations, topics and reports for {org}")
 
 
-def seed_history(org: str, items: list[Planned], period_bounds: dict[str, tuple[datetime, datetime]], rng: random.Random) -> list[dict[str, str]]:
+def seed_history(
+    org: str, items: list[Planned], period_bounds: dict[str, tuple[datetime, datetime]], rng: random.Random
+) -> list[dict[str, str]]:
     labels = []
     with SessionLocal() as db:
         for period in period_bounds:
@@ -176,7 +178,11 @@ def main() -> None:
     print(f"labels written to {LABELS_PATH}")
 
     with SessionLocal() as db:
-        synthetic = db.scalar(select(Conversation.id).where(Conversation.organization_id == args.org, Conversation.synthetic.is_(False)).limit(1))
+        synthetic = db.scalar(
+            select(Conversation.id)
+            .where(Conversation.organization_id == args.org, Conversation.synthetic.is_(False))
+            .limit(1)
+        )
         if synthetic:
             print("note: this org also has real (non-synthetic) conversations; they are kept")
 

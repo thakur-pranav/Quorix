@@ -18,6 +18,8 @@ def as_org_a() -> dict[str, str]:
 
 def as_org_b() -> dict[str, str]:
     return auth_header(org="org_b")
+
+
 FAILURE = {
     "question": "Can I pay with PayPal?", "metric": "context_relevance", "score": 0.2,
     "reason": "Only one passage mentions payment methods.", "confidence": 0.48, "answer": "Yes [1].",

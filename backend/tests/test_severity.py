@@ -37,7 +37,9 @@ def test_llm_level_maps_to_a_configured_score(monkeypatch: pytest.MonkeyPatch, l
 def test_prompt_anchors_the_scale_against_inflation(monkeypatch: pytest.MonkeyPatch) -> None:
     """A bare 0..1 scale made the LLM rate almost every topic 0.8-1.0."""
     seen: list[str] = []
-    monkeypatch.setattr(llm, "complete_json", lambda user, system, **k: seen.append(system) or {"level": 2, "reason": "x"})
+    monkeypatch.setattr(
+        llm, "complete_json", lambda user, system, **k: seen.append(system) or {"level": 2, "reason": "x"}
+    )
     score_severity("Invoices", ["How do I download an invoice?"])
     assert "TYPICAL question" in seen[0] and "Most topics are 2 or 3" in seen[0]
 

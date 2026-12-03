@@ -50,7 +50,9 @@ def evaluate(org: str, topic_of: dict[tuple[str, str], str]) -> list[dict[str, o
         periods = sorted({p for (p, _) in topic_of})
         for period in periods:
             messages = db.scalars(
-                select(Message).where(Message.organization_id == org, Message.period == period, Message.role == "customer")
+                select(Message).where(
+                    Message.organization_id == org, Message.period == period, Message.role == "customer"
+                )
             ).all()
             cluster_of = dict(
                 db.execute(
@@ -171,7 +173,9 @@ def main() -> None:
     if args.match_thresholds:
         print(f"topic matching on stored clusters (min_cluster_size={settings.hdbscan_min_cluster_size})")
         out = LABELS_PATH.parent / "matching.json"
-        out.write_text(json.dumps(evaluate_matching(args.org, topic_of, args.match_thresholds), indent=2), encoding="utf-8")
+        out.write_text(
+            json.dumps(evaluate_matching(args.org, topic_of, args.match_thresholds), indent=2), encoding="utf-8"
+        )
         print(f"\nsaved {out}")
         return
 

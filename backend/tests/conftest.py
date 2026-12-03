@@ -33,9 +33,7 @@ from tests.fakes import FAKE_DIMENSION, fake_embed  # noqa: E402
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    parser.addoption(
-        "--real-model", action="store_true", help="also run tests that load the real model"
-    )
+    parser.addoption("--real-model", action="store_true", help="also run tests that load the real model")
 
 
 def pytest_configure(config: pytest.Config) -> None:

@@ -65,9 +65,9 @@ def overview(tenant: CurrentTenant, db: DbSession) -> OverviewOut:
     period = volume_by_period[-1].period
     in_period = (*customer, Message.period == period)
     conversations = db.scalar(select(func.count(func.distinct(Message.conversation_id))).where(*in_period)) or 0
-    unanswered = db.scalar(
-        select(func.count()).where(*in_period, Message.confidence < settings.low_confidence_threshold)
-    ) or 0
+    unanswered = (
+        db.scalar(select(func.count()).where(*in_period, Message.confidence < settings.low_confidence_threshold)) or 0
+    )
     topics = db.execute(
         select(TopicCluster.trend, func.count())
         .where(TopicCluster.organization_id == tenant.org, TopicCluster.period == period)
@@ -149,8 +149,12 @@ def _weakest_chunks(db: Session, org: str, messages: list[Message]) -> list[Weak
     ).all()
     chunks = [
         WeakChunk(
-            chunk_id=chunk.id, source_label=label, heading_path=chunk.heading_path, url=chunk.url,
-            excerpt=chunk.text[:EXCERPT_CHARS], times_retrieved=len(scores[chunk.id]),
+            chunk_id=chunk.id,
+            source_label=label,
+            heading_path=chunk.heading_path,
+            url=chunk.url,
+            excerpt=chunk.text[:EXCERPT_CHARS],
+            times_retrieved=len(scores[chunk.id]),
             mean_similarity=round(sum(scores[chunk.id]) / len(scores[chunk.id]), 4),
         )  # fmt: skip
         for chunk, label in rows
@@ -160,7 +164,9 @@ def _weakest_chunks(db: Session, org: str, messages: list[Message]) -> list[Weak
 
 @router.get("/insights/{topic_id}", response_model=TopicDetailOut)
 def topic_detail(topic_id: str, tenant: CurrentTenant, db: DbSession) -> TopicDetailOut:
-    topic = db.scalar(select(TopicCluster).where(TopicCluster.id == topic_id, TopicCluster.organization_id == tenant.org))
+    topic = db.scalar(
+        select(TopicCluster).where(TopicCluster.id == topic_id, TopicCluster.organization_id == tenant.org)
+    )
     if topic is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Topic not found")
     messages = list(
@@ -207,7 +213,9 @@ def _run_in_background(org: str) -> None:
 
 
 @router.post("/analytics/run", response_model=AnalyticsRunOut, status_code=status.HTTP_202_ACCEPTED)
-def run_analytics(_body: AnalyticsRunRequest, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks) -> AnalyticsRunOut:
+def run_analytics(
+    _body: AnalyticsRunRequest, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks
+) -> AnalyticsRunOut:
     """Queue a re-analysis of the window (all its months together). 202: it runs after the response.
 
     The body has no options but is still declared, so unknown fields are rejected with 422.

@@ -110,13 +110,7 @@ def extract_main_html(html: str) -> tuple[str, str, list[str]]:
 
     for tag in soup(NOISE_TAGS):
         tag.decompose()
-    main = (
-        soup.find("main")
-        or soup.find("article")
-        or soup.find(attrs={"role": "main"})
-        or soup.body
-        or soup
-    )
+    main = soup.find("main") or soup.find("article") or soup.find(attrs={"role": "main"}) or soup.body or soup
     return title, str(main), hrefs
 
 

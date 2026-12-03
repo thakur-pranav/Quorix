@@ -32,12 +32,8 @@ def as_org_b() -> dict[str, str]:
 @pytest.fixture(autouse=True)
 def offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Fake DNS and crawler, and a temporary upload folder."""
-    monkeypatch.setattr(
-        ssrf, "_resolve", lambda host, _port: ["93.184.216.34"] if "example" in host else [host]
-    )
-    monkeypatch.setattr(
-        crawler, "crawl", lambda url: [Page(url, "Home", f"<h1>Start</h1><p>{TEXT}</p>")]
-    )
+    monkeypatch.setattr(ssrf, "_resolve", lambda host, _port: ["93.184.216.34"] if "example" in host else [host])
+    monkeypatch.setattr(crawler, "crawl", lambda url: [Page(url, "Home", f"<h1>Start</h1><p>{TEXT}</p>")])
     monkeypatch.setattr(settings, "upload_dir", str(tmp_path / "uploads"))
 
 
@@ -49,7 +45,9 @@ def upload(client: TestClient, name: str, data: bytes, headers: dict[str, str] |
 
 
 def test_create_website_returns_201_queued_then_becomes_ready(client: TestClient) -> None:
-    res = client.post("/api/sources", headers=as_org_a(), json={"kind": "website", "location": "https://docs.example.com"})
+    res = client.post(
+        "/api/sources", headers=as_org_a(), json={"kind": "website", "location": "https://docs.example.com"}
+    )
     assert res.status_code == 201
     body = res.json()
     assert body["status"] == "queued" and body["label"] == "docs.example.com"
@@ -119,7 +117,9 @@ def test_upload_rejects_files_over_the_limit(client: TestClient, monkeypatch: py
 
 
 def _create(client: TestClient, headers: dict[str, str] | None = None) -> str:
-    res = client.post("/api/sources", headers=headers or as_org_a(), json={"kind": "website", "location": "https://docs.example.com"})
+    res = client.post(
+        "/api/sources", headers=headers or as_org_a(), json={"kind": "website", "location": "https://docs.example.com"}
+    )
     return str(res.json()["id"])
 
 

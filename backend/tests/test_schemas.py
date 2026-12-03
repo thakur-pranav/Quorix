@@ -23,9 +23,7 @@ def test_requests_accept_camel_case() -> None:
 
 def test_request_rejects_client_sent_organization_id() -> None:
     with pytest.raises(ValidationError, match="organizationId"):
-        ChatRequest.model_validate(
-            {"question": "hi", "sessionId": "s1", "organizationId": "org_victim"}
-        )
+        ChatRequest.model_validate({"question": "hi", "sessionId": "s1", "organizationId": "org_victim"})
 
 
 @pytest.mark.parametrize("question", ["", "   ", "x" * (settings.max_question_chars + 1)])
@@ -44,9 +42,7 @@ def test_session_id_format(session_id: str) -> None:
         ChatRequest(question="hi", session_id=session_id)
 
 
-@pytest.mark.parametrize(
-    "location", ["ftp://example.com", "file:///etc/passwd", "javascript:alert(1)", "not a url"]
-)
+@pytest.mark.parametrize("location", ["ftp://example.com", "file:///etc/passwd", "javascript:alert(1)", "not a url"])
 def test_source_location_must_be_http_or_https(location: str) -> None:
     with pytest.raises(ValidationError):
         SourceCreate.model_validate({"kind": "website", "location": location})
@@ -59,9 +55,7 @@ def test_source_create_accepts_https_and_optional_label() -> None:
 
 
 def test_source_out_from_orm_hides_internal_fields(db: Session) -> None:
-    row = Source(
-        organization_id="org_a", kind="website", label="Docs", location="https://example.com"
-    )
+    row = Source(organization_id="org_a", kind="website", label="Docs", location="https://example.com")
     db.add(row)
     db.commit()
 

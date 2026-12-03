@@ -90,7 +90,9 @@ def main() -> None:
     parser.add_argument("--org", required=True)
     parser.add_argument("--top-k", type=int, nargs="*", default=[], help="extra k values for the experiment")
     parser.add_argument("--experiment-size", type=int, default=30, help="answerable questions per extra k")
-    parser.add_argument("--experiment-only", action="store_true", help="skip parts 1, 2 and 4; merge into the saved report")
+    parser.add_argument(
+        "--experiment-only", action="store_true", help="skip parts 1, 2 and 4; merge into the saved report"
+    )
     args = parser.parse_args()
     if settings.llm_provider == "none":
         raise SystemExit("configure an LLM provider in backend/.env first")

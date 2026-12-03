@@ -50,9 +50,7 @@ def test_internal_addresses_are_refused(fake_dns: dict[str, list[str]], url: str
         assert_public_url(url)
 
 
-@pytest.mark.parametrize(
-    "url", ["ftp://example.com/", "file:///etc/passwd", "gopher://example.com/", "http:///nohost"]
-)
+@pytest.mark.parametrize("url", ["ftp://example.com/", "file:///etc/passwd", "gopher://example.com/", "http:///nohost"])
 def test_non_http_or_hostless_urls_are_refused(fake_dns: dict[str, list[str]], url: str) -> None:
     with pytest.raises(UnsafeURLError):
         assert_public_url(url)

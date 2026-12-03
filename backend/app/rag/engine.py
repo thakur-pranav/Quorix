@@ -22,10 +22,7 @@ from app.vector_store import Hit
 
 logger = logging.getLogger(__name__)
 
-NOTHING_INDEXED = (
-    "Nothing has been indexed yet, so I can't answer from the docs. "
-    "Add a website or upload a file first."
-)
+NOTHING_INDEXED = "Nothing has been indexed yet, so I can't answer from the docs. Add a website or upload a file first."
 NOT_FOUND = "I couldn't find this in the docs. These are the closest passages I found:"
 LLM_DOWN = "The answer service is unavailable right now. These passages look most relevant:"
 
@@ -97,15 +94,11 @@ def retrieve_only(db: Session, question: str, org: str, top_k: int | None = None
 
 def _conversation(db: Session, org: str, session_id: str, *, synthetic: bool, started_at: datetime) -> Conversation:
     existing = db.scalar(
-        select(Conversation).where(
-            Conversation.organization_id == org, Conversation.session_id == session_id
-        )
+        select(Conversation).where(Conversation.organization_id == org, Conversation.session_id == session_id)
     )
     if existing is not None:
         return existing
-    conversation = Conversation(
-        organization_id=org, session_id=session_id, synthetic=synthetic, started_at=started_at
-    )
+    conversation = Conversation(organization_id=org, session_id=session_id, synthetic=synthetic, started_at=started_at)
     db.add(conversation)
     db.flush()
     return conversation
@@ -171,9 +164,7 @@ def _reply(question: str, hits: list[Hit], confidence: float) -> _Reply:
 
     system, user = build_prompt(question, hits)
     try:
-        text = llm.complete(
-            user, system, temperature=settings.chat_temperature, max_tokens=settings.chat_max_tokens
-        )
+        text = llm.complete(user, system, temperature=settings.chat_temperature, max_tokens=settings.chat_max_tokens)
     except llm.LLMError as exc:
         # Graceful degradation: the retrieval still worked, so show the evidence.
         logger.warning("LLM failed, returning passages instead: %s", exc)

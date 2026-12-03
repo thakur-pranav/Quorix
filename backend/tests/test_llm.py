@@ -37,9 +37,7 @@ def groq(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[Handler], list[h
             seen.append(request)
             return handler(request)
 
-        monkeypatch.setattr(
-            llm, "_http_client", lambda: httpx.Client(transport=httpx.MockTransport(recording))
-        )
+        monkeypatch.setattr(llm, "_http_client", lambda: httpx.Client(transport=httpx.MockTransport(recording)))
         return seen
 
     yield install
@@ -125,7 +123,11 @@ def test_malformed_success_bodies_become_llm_error(groq, sleeps, response: httpx
 
 def test_groq_reply_cut_off_by_the_token_budget_is_an_error(groq, sleeps) -> None:
     """HTTP 200 with finish_reason=length: the text is half an answer, so callers must fall back."""
-    cut = {"choices": [{"message": {"content": "In November the team handled 256 questions, with"}, "finish_reason": "length"}]}
+    cut = {
+        "choices": [
+            {"message": {"content": "In November the team handled 256 questions, with"}, "finish_reason": "length"}
+        ]
+    }
     seen = groq(lambda _r: httpx.Response(200, json=cut))
     with pytest.raises(LLMError, match="cut off"):
         llm.complete("q", "sys")
@@ -147,7 +149,9 @@ def test_gemini_reply_cut_off_by_the_token_budget_is_an_error(monkeypatch: pytes
     monkeypatch.setattr(settings, "gemini_model", "gemini-test")
     cut = {"candidates": [{"content": {"parts": [{"text": "In November"}]}, "finishReason": "MAX_TOKENS"}]}
     monkeypatch.setattr(
-        llm, "_http_client", lambda: httpx.Client(transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=cut)))
+        llm,
+        "_http_client",
+        lambda: httpx.Client(transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=cut))),
     )
     with pytest.raises(LLMError, match="cut off"):
         llm.complete("q", "sys")

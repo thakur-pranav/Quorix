@@ -65,9 +65,7 @@ def test_reindex_replaces_instead_of_appending(db: Session, website: Source) -> 
     assert vector_store.count(db, "org_a") == 2
 
 
-def test_crawl_error_marks_failed_with_message(
-    db: Session, website: Source, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_crawl_error_marks_failed_with_message(db: Session, website: Source, monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(_url: str) -> list[Page]:
         raise CrawlError("robots.txt is unreachable or disallows crawling")
 
@@ -99,17 +97,13 @@ def test_internal_error_is_not_leaked_and_leaves_no_vectors(
     assert vector_store.count(db, "org_a") == 0
 
 
-def test_page_without_text_fails_cleanly(
-    db: Session, website: Source, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_page_without_text_fails_cleanly(db: Session, website: Source, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(crawler, "crawl", lambda _url: [Page("https://docs.example.com/", "", "<p>Hi</p>")])
     pipeline.run_ingestion(website.id, "org_a")
     assert _reload(db, website).error == "no readable text found"
 
 
-def test_uploaded_text_file_is_ingested(
-    db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_uploaded_text_file_is_ingested(db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
     source = Source(organization_id="org_a", kind="text", label="notes.md", location="notes.md")
     db.add(source)

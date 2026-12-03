@@ -156,9 +156,7 @@ def _message(db: Session) -> Message:
 
 def test_cluster_members_link_messages_and_cascade(db: Session) -> None:
     msg = _message(db)
-    cluster = TopicCluster(
-        organization_id="org_a", period="2026-11", name="Refunds", trend="baseline"
-    )
+    cluster = TopicCluster(organization_id="org_a", period="2026-11", name="Refunds", trend="baseline")
     cluster.members = [ClusterMember(organization_id="org_a", message_id=msg.id)]
     db.add(cluster)
     db.commit()
@@ -173,9 +171,7 @@ def test_cluster_members_link_messages_and_cascade(db: Session) -> None:
 
 def test_message_cannot_join_the_same_cluster_twice(db: Session) -> None:
     msg = _message(db)
-    cluster = TopicCluster(
-        organization_id="org_a", period="2026-11", name="Refunds", trend="baseline"
-    )
+    cluster = TopicCluster(organization_id="org_a", period="2026-11", name="Refunds", trend="baseline")
     cluster.members = [
         ClusterMember(organization_id="org_a", message_id=msg.id),
         ClusterMember(organization_id="org_a", message_id=msg.id),

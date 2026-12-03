@@ -94,6 +94,7 @@ class ChatResponse(CamelModel):
 
 # --- Analytics ------------------------------------------------------------------------------
 
+
 class TopicOut(CamelModel):
     id: str
     period: str

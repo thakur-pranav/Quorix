@@ -72,9 +72,7 @@ def fake_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ssrf, "_resolve", resolve)
 
 
-def make_client(
-    routes: dict[str, tuple[int, dict[str, str], str]], log: list[str] | None = None
-) -> httpx.Client:
+def make_client(routes: dict[str, tuple[int, dict[str, str], str]], log: list[str] | None = None) -> httpx.Client:
     def handler(request: httpx.Request) -> httpx.Response:
         if log is not None:
             log.append(str(request.url))
@@ -219,7 +217,11 @@ def test_section_comes_from_where_the_start_url_redirected() -> None:
     routes = {
         **FAKE_SITE,
         "/help": (301, {"location": "/intl/en/help"}, ""),
-        "/intl/en/help": (200, {"content-type": "text/html"}, page("<a href='/intl/en/help/cards'>Cards</a><a href='/pricing'>Pricing</a>")),
+        "/intl/en/help": (
+            200,
+            {"content-type": "text/html"},
+            page("<a href='/intl/en/help/cards'>Cards</a><a href='/pricing'>Pricing</a>"),
+        ),
         "/intl/en/help/cards": (200, {"content-type": "text/html"}, page("<h1>Cards</h1>")),
         "/pricing": (200, {"content-type": "text/html"}, page("<h1>Pricing</h1>")),
     }

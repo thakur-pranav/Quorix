@@ -102,9 +102,7 @@ def test_answer_path_calls_llm_logs_both_turns_and_cites(db: Session, llm_calls)
     assert assistant.id == res.id
 
 
-def test_low_confidence_skips_the_llm_and_says_so(
-    db: Session, llm_calls, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_low_confidence_skips_the_llm_and_says_so(db: Session, llm_calls, monkeypatch: pytest.MonkeyPatch) -> None:
     index(db, "org_a", REFUND, PASSWORD)
     monkeypatch.setattr(settings, "low_confidence_threshold", 0.99)
     res = engine.answer(db, "org_a", "sess-1", "What is the capital of France?")
@@ -166,7 +164,9 @@ def test_record_question_logs_backdated_synthetic_history(db: Session) -> None:
 
     index(db, "org_a", REFUND)
     asked_at = datetime(2026, 9, 14, 10, 30, tzinfo=timezone.utc)
-    recorded = engine.record_question(db, "org_a", "seed-1", "how long do refunds take", asked_at=asked_at, synthetic=True)
+    recorded = engine.record_question(
+        db, "org_a", "seed-1", "how long do refunds take", asked_at=asked_at, synthetic=True
+    )
 
     message = db.scalars(select(Message)).one()
     assert message.period == "2026-09" and message.created_at == asked_at

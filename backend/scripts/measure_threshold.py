@@ -87,7 +87,9 @@ def main() -> None:
     covered = sorted(r.confidence for r in rows if r.covered)
     other = sorted(r.confidence for r in rows if not r.covered)
     threshold, correct = best_threshold(rows)
-    print(f"covered     (n={len(covered)}): min {covered[0]:.3f}  median {covered[len(covered) // 2]:.3f}  max {covered[-1]:.3f}")
+    print(
+        f"covered     (n={len(covered)}): min {covered[0]:.3f}  median {covered[len(covered) // 2]:.3f}  max {covered[-1]:.3f}"
+    )
     print(f"not covered (n={len(other)}): min {other[0]:.3f}  median {other[len(other) // 2]:.3f}  max {other[-1]:.3f}")
     print(f"best threshold: {threshold}  ->  {correct}/{len(rows)} correct")
     for r in sorted(rows, key=lambda r: -r.confidence):

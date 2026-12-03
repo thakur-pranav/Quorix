@@ -47,9 +47,11 @@ def test_discover_topics_finds_separated_groups_and_noise() -> None:
     centres = rng.normal(size=(3, 32))
     vectors = np.vstack([c + rng.normal(scale=0.05, size=(15, 32)) for c in centres])
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
-    texts = [f"refund money back {i}" for i in range(15)] + [f"password reset login {i}" for i in range(15)] + [
-        f"invoice receipt download {i}" for i in range(15)
-    ]
+    texts = (
+        [f"refund money back {i}" for i in range(15)]
+        + [f"password reset login {i}" for i in range(15)]
+        + [f"invoice receipt download {i}" for i in range(15)]
+    )
 
     topics, noise = discover_topics(texts, vectors)
 

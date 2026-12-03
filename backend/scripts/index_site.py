@@ -30,13 +30,9 @@ def main() -> None:
     assert_public_url(args.url)
 
     with SessionLocal() as db:
-        source = db.scalar(
-            select(Source).where(Source.organization_id == args.org, Source.location == args.url)
-        )
+        source = db.scalar(select(Source).where(Source.organization_id == args.org, Source.location == args.url))
         if source is None:
-            source = Source(
-                organization_id=args.org, kind="website", label=args.label or args.url, location=args.url
-            )
+            source = Source(organization_id=args.org, kind="website", label=args.label or args.url, location=args.url)
             db.add(source)
             db.commit()
         source_id = source.id

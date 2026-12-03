@@ -19,7 +19,9 @@ from app.config import settings
 
 pytestmark = pytest.mark.real_model
 
-REFERENCE = json.loads((Path(__file__).parent / "fixtures" / "minilm_reference_vectors.json").read_text(encoding="utf-8"))
+REFERENCE = json.loads(
+    (Path(__file__).parent / "fixtures" / "minilm_reference_vectors.json").read_text(encoding="utf-8")
+)
 
 
 def test_reference_is_for_the_configured_model() -> None:

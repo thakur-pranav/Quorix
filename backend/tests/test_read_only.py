@@ -17,6 +17,7 @@ def as_demo() -> dict[str, str]:
 def as_other() -> dict[str, str]:
     return auth_header(org="org_other")
 
+
 WRITES = [
     ("post", "/api/sources", {"json": {"location": "https://docs.example.com"}}),
     ("post", "/api/sources/upload", {"files": {"file": ("notes.txt", b"hello", "text/plain")}}),
@@ -32,7 +33,9 @@ def demo_is_read_only(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize(("method", "path", "kwargs"), WRITES, ids=[f"{m} {p}" for m, p, _ in WRITES])
-def test_every_write_route_is_refused_for_a_read_only_org(client: TestClient, method: str, path: str, kwargs: dict) -> None:
+def test_every_write_route_is_refused_for_a_read_only_org(
+    client: TestClient, method: str, path: str, kwargs: dict
+) -> None:
     res = getattr(client, method)(path, headers=as_demo(), **kwargs)
     assert res.status_code == 403  # authenticated, but not allowed: not 401
     assert res.json()["detail"] == "The demo workspace is read-only."
@@ -41,7 +44,9 @@ def test_every_write_route_is_refused_for_a_read_only_org(client: TestClient, me
 def test_reading_and_chat_still_work(client: TestClient) -> None:
     assert client.get("/api/sources", headers=as_demo()).status_code == 200
     assert client.get("/api/overview", headers=as_demo()).status_code == 200
-    assert client.post("/api/chat", headers=as_demo(), json={"question": "Refunds?", "sessionId": "s1"}).status_code == 200
+    assert (
+        client.post("/api/chat", headers=as_demo(), json={"question": "Refunds?", "sessionId": "s1"}).status_code == 200
+    )
 
 
 def test_other_orgs_can_still_write(client: TestClient) -> None:

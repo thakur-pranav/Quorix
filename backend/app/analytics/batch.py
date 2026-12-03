@@ -85,7 +85,9 @@ def _summary(period: str, questions: int, unanswered: float, ranked: list[TopicC
         f"severity {t.severity:.2f}"
         for t in ranked[:5]
     )
-    user = f"Period: {period}\nQuestions: {questions}\nShare with weak doc matches: {unanswered:.0%}\nTop topics:\n{lines}"
+    user = (
+        f"Period: {period}\nQuestions: {questions}\nShare with weak doc matches: {unanswered:.0%}\nTop topics:\n{lines}"
+    )
     try:
         text = llm.complete(user, SUMMARY_PROMPT, temperature=0.3, max_tokens=settings.summary_max_tokens).strip()
     except llm.LLMError:
@@ -162,18 +164,30 @@ def _report(org: str, period: str, messages: list[Message], rows: list[TopicClus
         supporting = [text_of[cm.message_id] for cm in weakest[: settings.recommendation_supporting_queries]]
         draft = recommend.write_recommendation(
             recommend.TopicFacts(
-                name=r.name, keywords=list(r.keywords), query_count=r.query_count, growth=r.growth,
-                trend=r.trend, mean_confidence=r.mean_confidence, severity=r.severity,
+                name=r.name,
+                keywords=list(r.keywords),
+                query_count=r.query_count,
+                growth=r.growth,
+                trend=r.trend,
+                mean_confidence=r.mean_confidence,
+                severity=r.severity,
                 supporting_queries=supporting,
             ),  # fmt: skip
             median_count,
         )
         report.recommendations.append(
             Recommendation(
-                organization_id=org, cluster_id=r.id, cluster_name=r.name,
-                category=draft.category, headline=draft.headline, body=draft.body,
-                faq_answer=draft.faq_answer, supporting_queries=supporting, volume=r.query_count,
-                growth=r.growth, expected_effect=draft.expected_effect,
+                organization_id=org,
+                cluster_id=r.id,
+                cluster_name=r.name,
+                category=draft.category,
+                headline=draft.headline,
+                body=draft.body,
+                faq_answer=draft.faq_answer,
+                supporting_queries=supporting,
+                volume=r.query_count,
+                growth=r.growth,
+                expected_effect=draft.expected_effect,
             )  # fmt: skip
         )
     return report

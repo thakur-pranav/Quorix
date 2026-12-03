@@ -31,8 +31,14 @@ def fake_embed(texts: list[str]) -> list[list[float]]:
 
 
 def add_chunk(
-    db: Session, chunk_id: str, text: str, org: str, *, source_id: str | None = None,
-    heading: str = "Billing › Refunds", label: str = "Docs",
+    db: Session,
+    chunk_id: str,
+    text: str,
+    org: str,
+    *,
+    source_id: str | None = None,
+    heading: str = "Billing › Refunds",
+    label: str = "Docs",
 ) -> None:
     """Insert a chunk (and its source if new) with a fake embedding, like ingestion would."""
     from app.models import Chunk, Source  # app imports stay below conftest's env setup

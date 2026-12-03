@@ -61,8 +61,7 @@ def class_tfidf(docs_by_topic: dict[int, list[str]], top_n: int) -> dict[int, li
     for topic, counter in counts.items():
         total = sum(counter.values()) or 1
         scored = {
-            term: (count / total) * math.log(1 + n_topics / document_frequency[term])
-            for term, count in counter.items()
+            term: (count / total) * math.log(1 + n_topics / document_frequency[term]) for term, count in counter.items()
         }
         keywords[topic] = [t for t, _ in sorted(scored.items(), key=lambda kv: (-kv[1], kv[0]))[:top_n]]
     return keywords
@@ -78,7 +77,12 @@ def name_topic(keywords: list[str], samples: list[str]) -> str:
     fallback = " ".join(keywords[:3]).capitalize() or "Unnamed topic"
     questions = "\n".join(f"- {s}" for s in samples[: settings.topic_name_samples])
     try:
-        raw = llm.complete(f"Keywords: {', '.join(keywords)}\nQuestions:\n{questions}", NAME_PROMPT, temperature=0.2, max_tokens=settings.topic_name_max_tokens)
+        raw = llm.complete(
+            f"Keywords: {', '.join(keywords)}\nQuestions:\n{questions}",
+            NAME_PROMPT,
+            temperature=0.2,
+            max_tokens=settings.topic_name_max_tokens,
+        )
     except llm.LLMError as exc:
         logger.info("topic naming unavailable: %s", exc)
         return fallback
@@ -118,7 +122,9 @@ def reduce_and_cluster(vectors: np.ndarray) -> np.ndarray:
 def discover_topics(texts: list[str], vectors: np.ndarray) -> tuple[list[Topic], int]:
     """Cluster questions into topics. Returns (topics, noise_count). Too few questions → none."""
     if len(texts) < 2 * settings.hdbscan_min_cluster_size:
-        logger.warning("only %d questions: need at least %d to cluster", len(texts), 2 * settings.hdbscan_min_cluster_size)
+        logger.warning(
+            "only %d questions: need at least %d to cluster", len(texts), 2 * settings.hdbscan_min_cluster_size
+        )
         return [], len(texts)
 
     labels = reduce_and_cluster(vectors)
@@ -127,7 +133,9 @@ def discover_topics(texts: list[str], vectors: np.ndarray) -> tuple[list[Topic],
         if label != -1:
             groups.setdefault(int(label), []).append(index)
 
-    keywords = class_tfidf({label: [texts[i] for i in members] for label, members in groups.items()}, settings.topic_keywords)
+    keywords = class_tfidf(
+        {label: [texts[i] for i in members] for label, members in groups.items()}, settings.topic_keywords
+    )
     topics = [
         Topic(
             indices=members,

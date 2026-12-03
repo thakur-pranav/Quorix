@@ -100,9 +100,7 @@ def _index(db: Session, source: Source, extracted: Extracted) -> None:
     vectors = embeddings.embed(texts)
 
     # Replace, not append: remove this source's old chunks (and their vectors: same rows) first.
-    db.execute(
-        delete(Chunk).where(Chunk.source_id == source.id, Chunk.organization_id == source.organization_id)
-    )
+    db.execute(delete(Chunk).where(Chunk.source_id == source.id, Chunk.organization_id == source.organization_id))
     rows = [
         Chunk(
             id=new_id("chk"),
@@ -130,9 +128,7 @@ def _index(db: Session, source: Source, extracted: Extracted) -> None:
 def run_ingestion(source_id: str, org: str) -> None:
     """Background task entry point. Never raises: failures end as status `failed`."""
     with SessionLocal() as db:
-        source = db.scalar(
-            select(Source).where(Source.id == source_id, Source.organization_id == org)
-        )
+        source = db.scalar(select(Source).where(Source.id == source_id, Source.organization_id == org))
         if source is None:
             logger.warning("ingestion: source %s not found for org %s", source_id, org)
             return

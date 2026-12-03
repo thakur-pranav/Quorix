@@ -29,9 +29,7 @@ READ_CHUNK_BYTES = 1024 * 1024
 
 
 def _get_source_or_404(db: Session, tenant: Tenant, source_id: str) -> Source:
-    source = db.scalar(
-        select(Source).where(Source.id == source_id, Source.organization_id == tenant.org)
-    )
+    source = db.scalar(select(Source).where(Source.id == source_id, Source.organization_id == tenant.org))
     if source is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Source not found")
     return source
@@ -41,17 +39,13 @@ def _get_source_or_404(db: Session, tenant: Tenant, source_id: str) -> Source:
 def list_sources(tenant: CurrentTenant, db: DbSession) -> list[Source]:
     """The caller's sources, newest first. Other orgs' sources are never visible."""
     stmt = (
-        select(Source)
-        .where(Source.organization_id == tenant.org)
-        .order_by(Source.created_at.desc(), Source.id.desc())
+        select(Source).where(Source.organization_id == tenant.org).order_by(Source.created_at.desc(), Source.id.desc())
     )
     return list(db.scalars(stmt))
 
 
 @router.post("", response_model=SourceOut, status_code=status.HTTP_201_CREATED)
-def create_source(
-    body: SourceCreate, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks
-) -> Source:
+def create_source(body: SourceCreate, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks) -> Source:
     """Register a website and crawl it in the background. Returns at once with status `queued`."""
     url = str(body.location)
     try:
@@ -77,9 +71,7 @@ def _read_limited(file: UploadFile, limit: int) -> bytes:
     while piece := file.file.read(READ_CHUNK_BYTES):
         data.extend(piece)
         if len(data) > limit:
-            raise HTTPException(
-                status.HTTP_400_BAD_REQUEST, f"File is larger than {limit // (1024 * 1024)} MB"
-            )
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, f"File is larger than {limit // (1024 * 1024)} MB")
     return bytes(data)
 
 
@@ -102,9 +94,7 @@ def _validate_upload(name: str, data: bytes) -> str:
 
 
 @router.post("/upload", response_model=SourceOut, status_code=status.HTTP_201_CREATED)
-def upload_source(
-    file: UploadFile, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks
-) -> Source:
+def upload_source(file: UploadFile, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks) -> Source:
     """Upload a PDF, DOCX, TXT or MD file (max 10 MB) and index it in the background.
 
     A plain `def`, not `async def`: it does blocking file and DB work, so FastAPI runs it
@@ -132,9 +122,7 @@ def upload_source(
 
 
 @router.post("/{source_id}/reindex", response_model=SourceOut)
-def reindex_source(
-    source_id: str, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks
-) -> Source:
+def reindex_source(source_id: str, tenant: WritableTenant, db: DbSession, tasks: BackgroundTasks) -> Source:
     """Queue a fresh ingestion. Old chunks are replaced, not appended to."""
     source = _get_source_or_404(db, tenant, source_id)
     if source.status in IN_PROGRESS:

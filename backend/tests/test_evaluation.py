@@ -49,7 +49,11 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch, judge_replies: dict[str, str]) -> 
         calls.append({"system": system, **kwargs})
         if system == engine.SYSTEM_PROMPT:
             return "Refunds take five business days [1]."
-        for metric, marker in (("faithfulness", "factual claims"), ("answer_relevance", "address what was asked"), ("context_relevance", "share of these passages")):
+        for metric, marker in (
+            ("faithfulness", "factual claims"),
+            ("answer_relevance", "address what was asked"),
+            ("context_relevance", "share of these passages"),
+        ):
             if marker in user:
                 return judge_replies[metric]
         raise AssertionError("unexpected prompt")
@@ -61,7 +65,11 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch, judge_replies: dict[str, str]) -> 
 def test_judge_reads_json_and_keeps_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "judge_model", "judge-family-model")
     seen: list[dict[str, object]] = []
-    monkeypatch.setattr(llm, "complete", lambda *a, **k: seen.append(k) or json.dumps({"reason": "All claims are in [1].", "score": 0.9}))
+    monkeypatch.setattr(
+        llm,
+        "complete",
+        lambda *a, **k: seen.append(k) or json.dumps({"reason": "All claims are in [1].", "score": 0.9}),
+    )
     assert judge("prompt") == evaluation.Judgement(0.9, "All claims are in [1].")
     assert seen[0]["model"] == "judge-family-model" and seen[0]["temperature"] == 0.0 and seen[0]["json_mode"]
 

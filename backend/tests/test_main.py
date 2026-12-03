@@ -82,9 +82,7 @@ def test_sources_are_isolated_per_org_and_newest_first(client: TestClient, db: S
 
 def test_org_header_cannot_override_token_org(client: TestClient, db: Session) -> None:
     _add_source(db, "org_b", "Secret")
-    res = client.get(
-        "/api/sources", headers={**auth_header(org="org_a"), "X-Organization-Id": "org_b"}
-    )
+    res = client.get("/api/sources", headers={**auth_header(org="org_a"), "X-Organization-Id": "org_b"})
     assert res.json() == []
 
 

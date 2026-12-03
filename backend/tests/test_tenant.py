@@ -48,9 +48,7 @@ def test_org_header_is_ignored_entirely() -> None:
     """A tenant header alone (X-Organization-Id) must never grant access."""
     assert client.get("/whoami", headers={"X-Organization-Id": "org_victim"}).status_code == 401
 
-    res = client.get(
-        "/whoami", headers={**auth_header(org="org_mine"), "X-Organization-Id": "org_victim"}
-    )
+    res = client.get("/whoami", headers={**auth_header(org="org_mine"), "X-Organization-Id": "org_victim"})
     assert res.json()["org"] == "org_mine"
 
 
@@ -75,8 +73,15 @@ def test_org_header_is_ignored_entirely() -> None:
             "alg none",
             auth_header(
                 token=_unsigned_token(
-                    {"iss": "quorix-web", "aud": "quorix-api", "sub": "u", "org": "org_x",
-                     "email": "e", "iat": 0, "exp": 9_999_999_999}
+                    {
+                        "iss": "quorix-web",
+                        "aud": "quorix-api",
+                        "sub": "u",
+                        "org": "org_x",
+                        "email": "e",
+                        "iat": 0,
+                        "exp": 9_999_999_999,
+                    }
                 )
             ),
         ),
@@ -96,9 +101,22 @@ def test_small_clock_skew_is_tolerated() -> None:
 def test_tampered_payload_is_401() -> None:
     """Change org in the payload but keep the old signature: the signature no longer matches."""
     header, _payload, signature = make_token(org="org_mine").split(".")
-    forged = base64.urlsafe_b64encode(
-        json.dumps({"iss": "quorix-web", "aud": "quorix-api", "sub": "user_123",
-                    "org": "org_victim", "email": "x", "iat": 0, "exp": 9_999_999_999}).encode()
-    ).rstrip(b"=").decode()
+    forged = (
+        base64.urlsafe_b64encode(
+            json.dumps(
+                {
+                    "iss": "quorix-web",
+                    "aud": "quorix-api",
+                    "sub": "user_123",
+                    "org": "org_victim",
+                    "email": "x",
+                    "iat": 0,
+                    "exp": 9_999_999_999,
+                }
+            ).encode()
+        )
+        .rstrip(b"=")
+        .decode()
+    )
     res = client.get("/whoami", headers=auth_header(token=f"{header}.{forged}.{signature}"))
     assert res.status_code == 401

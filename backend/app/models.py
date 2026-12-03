@@ -150,9 +150,7 @@ class Message(Base):
 
     id: Mapped[str] = mapped_column(String(24), primary_key=True, default=lambda: new_id("msg"))
     organization_id: Mapped[str] = _org_column()
-    conversation_id: Mapped[str] = mapped_column(
-        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
-    )
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(16))  # customer | assistant
     text: Mapped[str] = mapped_column(Text)
     # Retrieval-based confidence, computed before generation.
@@ -240,9 +238,7 @@ class Recommendation(Base):
     """A concrete action for one of the report's top topics."""
 
     __tablename__ = "recommendations"
-    __table_args__ = (
-        Index("ix_recommendations_org_report_id", "organization_id", "report_id"),
-    )
+    __table_args__ = (Index("ix_recommendations_org_report_id", "organization_id", "report_id"),)
 
     id: Mapped[str] = mapped_column(String(24), primary_key=True, default=lambda: new_id("rec"))
     organization_id: Mapped[str] = _org_column()

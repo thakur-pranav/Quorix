@@ -28,7 +28,9 @@ def test_priority_squashes_growth_and_clamps() -> None:
         (14, 30, True, "declining"),  # under half of last time
     ],
 )
-def test_classify_trend_covers_every_state(current: int, previous: int, has_previous_period: bool, expected: str) -> None:
+def test_classify_trend_covers_every_state(
+    current: int, previous: int, has_previous_period: bool, expected: str
+) -> None:
     growth = compute_growth(current, previous)
     assert classify_trend(current, previous, growth, has_previous_period=has_previous_period) == expected
 

@@ -38,8 +38,13 @@ def ask(db: Session, org: str, period: str, topic: str, n: int, confidence: floa
     for i in range(n):
         conversation.messages.append(
             Message(
-                organization_id=org, role="customer", text=f"{TOPICS[topic]} {FILLERS[i % len(FILLERS)]}",
-                confidence=confidence, retrieved_chunk_ids=[], retrieved_scores=[], period=period,
+                organization_id=org,
+                role="customer",
+                text=f"{TOPICS[topic]} {FILLERS[i % len(FILLERS)]}",
+                confidence=confidence,
+                retrieved_chunk_ids=[],
+                retrieved_scores=[],
+                period=period,
                 created_at=datetime(year, month, 1 + i % 27, 12, tzinfo=timezone.utc),
             )  # fmt: skip
         )
@@ -101,15 +106,30 @@ def test_running_a_period_twice_gives_the_same_result(story: Session) -> None:
     run_analysis(db, "org_a")
 
     def snapshot() -> list[tuple[str, int, int, str, float]]:
-        rows = db.scalars(select(TopicCluster).where(TopicCluster.period == "2026-10", TopicCluster.organization_id == "org_a"))
+        rows = db.scalars(
+            select(TopicCluster).where(TopicCluster.period == "2026-10", TopicCluster.organization_id == "org_a")
+        )
         return sorted((t.name, t.rank, t.query_count, t.trend, t.priority) for t in rows)
 
     first = snapshot()
     run_analysis(db, "org_a")
     assert snapshot() == first
-    assert db.scalar(select(func.count()).select_from(Report).where(Report.period == "2026-10", Report.organization_id == "org_a")) == 1
-    assert db.scalar(select(func.count()).select_from(ClusterMember).where(ClusterMember.organization_id == "org_a")) == 30 + 34
-    assert db.scalar(select(func.count()).select_from(Recommendation).where(Recommendation.organization_id == "org_a")) == 6  # 3 topics per month → 3 recommendations each
+    assert (
+        db.scalar(
+            select(func.count())
+            .select_from(Report)
+            .where(Report.period == "2026-10", Report.organization_id == "org_a")
+        )
+        == 1
+    )
+    assert (
+        db.scalar(select(func.count()).select_from(ClusterMember).where(ClusterMember.organization_id == "org_a"))
+        == 30 + 34
+    )
+    assert (
+        db.scalar(select(func.count()).select_from(Recommendation).where(Recommendation.organization_id == "org_a"))
+        == 6
+    )  # 3 topics per month → 3 recommendations each
 
 
 def test_batch_is_tenant_scoped(story: Session) -> None:

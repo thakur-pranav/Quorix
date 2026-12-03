@@ -20,6 +20,8 @@ def as_org_a() -> dict[str, str]:
 
 def as_org_b() -> dict[str, str]:
     return auth_header(org="org_b")
+
+
 pytestmark = pytest.mark.filterwarnings("ignore:Spectral initialisation failed:UserWarning")
 
 
@@ -27,7 +29,11 @@ pytestmark = pytest.mark.filterwarnings("ignore:Spectral initialisation failed:U
 def analysed(client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setattr(settings, "hdbscan_min_cluster_size", 6)
     source = Source(organization_id="org_a", kind="website", label="Help Center", location="https://x.test")
-    source.chunks = [Chunk(id="chk_refundpage1", organization_id="org_a", heading_path="Billing › Refunds", text="Refunds take 5 days.")]
+    source.chunks = [
+        Chunk(
+            id="chk_refundpage1", organization_id="org_a", heading_path="Billing › Refunds", text="Refunds take 5 days."
+        )
+    ]
     db.add(source)
     db.commit()
     ask(db, "org_a", "2026-09", "refund", 8, 0.30)

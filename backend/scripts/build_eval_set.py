@@ -65,7 +65,9 @@ def sample_passages(org: str, n: int, rng: random.Random) -> list[Chunk]:
 
 def answerable_question(chunk: Chunk) -> str | None:
     try:
-        data = llm.complete_json(f"Section: {chunk.heading_path}\n\nPassage:\n{chunk.text}", ANSWERABLE_SYSTEM, temperature=0.7)
+        data = llm.complete_json(
+            f"Section: {chunk.heading_path}\n\nPassage:\n{chunk.text}", ANSWERABLE_SYSTEM, temperature=0.7
+        )
     except llm.LLMError as exc:
         print(f"  skipped {chunk.heading_path[:60]!r}: {exc}")
         return None
@@ -75,7 +77,9 @@ def answerable_question(chunk: Chunk) -> str | None:
 
 def unanswerable_questions(org: str, n: int) -> list[str]:
     with SessionLocal() as db:
-        titles = sorted({h.split(" › ")[0] for h in db.scalars(select(Chunk.heading_path).where(Chunk.organization_id == org)) if h})
+        titles = sorted(
+            {h.split(" › ")[0] for h in db.scalars(select(Chunk.heading_path).where(Chunk.organization_id == org)) if h}
+        )
     user = "Section titles:\n" + "\n".join(f"- {t}" for t in titles[:MAX_SECTION_TITLES]) + f"\n\nWrite {n} questions."
     data = llm.complete_json(user, UNANSWERABLE_SYSTEM, temperature=0.9, max_tokens=4000)
     raw = data.get("questions")

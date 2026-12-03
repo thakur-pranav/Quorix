@@ -138,7 +138,9 @@ def evaluate_question(db: Session, question: str, org: str, top_k: int | None = 
     try:
         answer = llm.complete(user, system, temperature=settings.chat_temperature, max_tokens=settings.chat_max_tokens)
     except llm.LLMError as exc:
-        return QuestionResult(question, confidence, None, skipped_because=f"generation failed: {exc}", retrieved=retrieved)
+        return QuestionResult(
+            question, confidence, None, skipped_because=f"generation failed: {exc}", retrieved=retrieved
+        )
 
     context = _context(hits)
     result = QuestionResult(question, confidence, answer, retrieved=retrieved)
@@ -171,8 +173,12 @@ def run_evaluation(
     failures = sorted(
         (
             {
-                "question": r.question, "metric": m, "score": r.scores[m], "reason": r.reasons[m],
-                "confidence": r.confidence, "answer": (r.answer or "")[:400],
+                "question": r.question,
+                "metric": m,
+                "score": r.scores[m],
+                "reason": r.reasons[m],
+                "confidence": r.confidence,
+                "answer": (r.answer or "")[:400],
             }  # fmt: skip
             for r in answered
             for m in METRICS
