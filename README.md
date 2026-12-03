@@ -89,6 +89,7 @@ All numbers come from runs on GitHub's Billing docs: 92 pages, 548 chunks.
 
 - **Context relevance** is a precision measure: most questions need one section, so 1 useful passage out of 5 scores 0.2.
 - **Unanswerable questions** (15): faithfulness 1.00, meaning the assistant says the docs don't cover them instead of inventing an answer.
+- **The judge was checked by hand:** on 20 judged items, my own scores agreed with the judge's on 16 (within 0.25). Every disagreement was the judge scoring higher, mostly on context relevance, so treat 0.55 as an upper bound.
 
 **Retrieval** (is the question's source section in the results?): hit@1 **58%**, hit@5 **82%**, hit@8 88%, MRR@8 0.68. top_k = 5 was chosen over 3 and 8 by measuring all three: k = 8 added little answer relevance (0.98 → 1.00) for 60% more passages per prompt.
 
