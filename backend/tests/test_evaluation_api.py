@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -28,7 +28,7 @@ FAILURE = {
 
 def run(org: str, day: int, faithfulness: float | None) -> EvaluationRun:
     return EvaluationRun(
-        organization_id=org, ran_at=datetime(2026, 11, day, tzinfo=timezone.utc), question_count=60,
+        organization_id=org, ran_at=datetime(2026, 11, day, tzinfo=UTC), question_count=60,
         failed_judgements=1, faithfulness=faithfulness, answer_relevance=0.99, context_relevance=0.55,
         failures=[FAILURE],
     )  # fmt: skip

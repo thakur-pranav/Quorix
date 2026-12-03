@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from itertools import count
 
 import pytest
@@ -45,7 +45,7 @@ def ask(db: Session, org: str, period: str, topic: str, n: int, confidence: floa
                 retrieved_chunk_ids=[],
                 retrieved_scores=[],
                 period=period,
-                created_at=datetime(year, month, 1 + i % 27, 12, tzinfo=timezone.utc),
+                created_at=datetime(year, month, 1 + i % 27, 12, tzinfo=UTC),
             )  # fmt: skip
         )
     db.add(conversation)

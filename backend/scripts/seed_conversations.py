@@ -21,7 +21,7 @@ import random
 import time
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -53,7 +53,7 @@ def month_starts(today: datetime, months: int) -> list[datetime]:
     """The first instant of the last `months` months, oldest first (current month last)."""
     starts, year, month = [], today.year, today.month
     for _ in range(months):
-        starts.append(datetime(year, month, 1, tzinfo=timezone.utc))
+        starts.append(datetime(year, month, 1, tzinfo=UTC))
         year, month = (year - 1, 12) if month == 1 else (year, month - 1)
     return list(reversed(starts))
 
@@ -154,7 +154,7 @@ def main() -> None:
     rng = random.Random(args.seed)
     bank = json.loads(BANK_PATH.read_text(encoding="utf-8"))
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     starts = month_starts(now, 3)
     periods = [s.strftime("%Y-%m") for s in starts]
     bounds = {periods[0]: (starts[0], starts[1]), periods[1]: (starts[1], starts[2]), periods[2]: (starts[2], now)}

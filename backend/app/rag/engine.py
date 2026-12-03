@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -126,7 +126,7 @@ def record_question(
     retrieval and confidence code as real questions. `asked_at` lets the seeder date questions
     into past months; live chat always uses now.
     """
-    asked_at = asked_at or datetime.now(timezone.utc)
+    asked_at = asked_at or datetime.now(UTC)
     conversation = _conversation(db, org, session_id, synthetic=synthetic, started_at=asked_at)
     hits = retrieve_only(db, question, org)
     scores = [hit.similarity for hit in hits]
@@ -179,7 +179,7 @@ def answer(db: Session, org: str, session_id: str, question: str) -> ChatRespons
     hits, confidence = recorded.hits, recorded.confidence
 
     reply = _reply(question, hits, confidence)
-    replied_at = datetime.now(timezone.utc)
+    replied_at = datetime.now(UTC)
     assistant = Message(
         organization_id=org,
         conversation_id=recorded.conversation_id,

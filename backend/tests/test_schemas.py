@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -70,7 +70,7 @@ def test_chat_response_confidence_is_bounded() -> None:
         ChatResponse(
             id="msg_000000000001",
             text="x",
-            created_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
             confidence=1.5,
             low_confidence=False,
         )

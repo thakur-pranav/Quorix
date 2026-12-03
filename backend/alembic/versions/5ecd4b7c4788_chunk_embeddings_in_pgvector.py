@@ -13,7 +13,7 @@ Create Date: 2026-11-26 16:20:41.512063
 
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
@@ -21,9 +21,9 @@ from pgvector.sqlalchemy import Vector
 
 # revision identifiers, used by Alembic.
 revision: str = "5ecd4b7c4788"
-down_revision: Union[str, Sequence[str], None] = "c841fdef07b2"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "c841fdef07b2"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 EMBEDDING_DIMENSION = 384  # all-MiniLM-L6-v2
 

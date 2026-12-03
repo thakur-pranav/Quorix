@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -160,10 +162,10 @@ def test_retrieve_only_logs_nothing(db: Session) -> None:
 
 def test_record_question_logs_backdated_synthetic_history(db: Session) -> None:
     """The seed script's path: same retrieval and confidence as chat, dated into the past, no LLM."""
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     index(db, "org_a", REFUND)
-    asked_at = datetime(2026, 9, 14, 10, 30, tzinfo=timezone.utc)
+    asked_at = datetime(2026, 9, 14, 10, 30, tzinfo=UTC)
     recorded = engine.record_question(
         db, "org_a", "seed-1", "how long do refunds take", asked_at=asked_at, synthetic=True
     )

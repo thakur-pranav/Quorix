@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import select
@@ -94,7 +94,7 @@ def main() -> None:
         raise SystemExit("configure an LLM provider in backend/.env first")
 
     bank: dict[str, object] = {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "model": settings.groq_model or settings.gemini_model,
         "source": "GitHub Docs, Billing section (https://docs.github.com/en/billing)",
         "topics": [],

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,7 +18,7 @@ def _add_source(db: Session, org: str, label: str, minutes_ago: int = 0) -> Sour
         kind="website",
         label=label,
         location=f"https://{label.lower()}.example.com",
-        created_at=datetime.now(timezone.utc) - timedelta(minutes=minutes_ago),
+        created_at=datetime.now(UTC) - timedelta(minutes=minutes_ago),
     )
     db.add(src)
     db.commit()

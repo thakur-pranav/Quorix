@@ -19,7 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import select
@@ -116,7 +116,7 @@ def main() -> None:
     EVAL_SET_PATH.write_text(
         json.dumps(
             {
-                "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "model": settings.groq_model or settings.gemini_model,
                 "org": args.org,
                 "seed": args.seed,

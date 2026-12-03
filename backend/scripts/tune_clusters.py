@@ -27,6 +27,8 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from collections.abc import Sequence
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -67,12 +69,8 @@ def evaluate(org: str, topic_of: dict[tuple[str, str], str]) -> list[dict[str, o
             topics = db.scalars(
                 select(TopicCluster).where(TopicCluster.organization_id == org, TopicCluster.period == period)
             ).all()
-
-            def trend_of(label: str) -> str:
-                """Trend of the cluster holding most of this label's questions ('noise' if none)."""
-                ids = Counter(cluster_of.get(m.id, "noise") for m in labelled if topic_of[(period, m.text)] == label)
-                best = ids.most_common(1)[0][0] if ids else "noise"
-                return next((t.trend for t in topics if t.id == best), "noise")
+            # Questions of each planted topic this month, for the "was the trend caught?" columns.
+            asked = {label: [m for m in labelled if topic_of[(period, m.text)] == label] for label in (GROWING, FADING)}
 
             rows.append(
                 {
@@ -83,11 +81,18 @@ def evaluate(org: str, topic_of: dict[tuple[str, str], str]) -> list[dict[str, o
                     "homogeneity": round(homogeneity_completeness_v_measure(truth, predicted)[0], 3),
                     "completeness": round(homogeneity_completeness_v_measure(truth, predicted)[1], 3),
                     "ari": round(adjusted_rand_score(truth, predicted), 3),
-                    "growing": trend_of(GROWING),
-                    "fading": trend_of(FADING),
+                    "growing": trend_of(asked[GROWING], cluster_of, topics),
+                    "fading": trend_of(asked[FADING], cluster_of, topics),
                 }
             )
     return rows
+
+
+def trend_of(questions: list[Message], cluster_of: dict[str, str], topics: Sequence[TopicCluster]) -> str:
+    """Trend of the cluster holding most of these questions ('noise' if none)."""
+    ids = Counter(cluster_of.get(m.id, "noise") for m in questions)
+    best = ids.most_common(1)[0][0] if ids else "noise"
+    return next((t.trend for t in topics if t.id == best), "noise")
 
 
 def dominant_labels(org: str, topic_of: dict[tuple[str, str], str]) -> dict[str, list[tuple[TopicCluster, str]]]:
@@ -118,7 +123,7 @@ def evaluate_matching(org: str, topic_of: dict[tuple[str, str], str], thresholds
 
     # One record per cluster after the first month: its best match last month, and what it should be.
     pairs = []
-    for prev_p, cur_p in zip(periods, periods[1:]):
+    for prev_p, cur_p in pairwise(periods):
         previous = by_period[prev_p]
         for cluster, label in by_period[cur_p]:
             scored = [(trends.cosine(cluster.centroid, p.centroid), p_label) for p, p_label in previous]

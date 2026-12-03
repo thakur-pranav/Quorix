@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import inspect, select
@@ -91,7 +91,7 @@ def test_message_round_trip(db: Session) -> None:
             retrieved_chunk_ids=["chk_000000000001"],
             retrieved_scores=[0.82],
             period="2026-11",
-            created_at=datetime(2026, 11, 24, 10, 0, tzinfo=timezone.utc),
+            created_at=datetime(2026, 11, 24, 10, 0, tzinfo=UTC),
         )
     ]
     db.add(conv)

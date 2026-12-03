@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import delete, select
@@ -119,7 +119,7 @@ def _index(db: Session, source: Source, extracted: Extracted) -> None:
     source.page_count = extracted.page_count
     source.chunk_count = len(rows)
     source.content_hash = content_hash(texts)
-    source.last_indexed_at = datetime.now(timezone.utc)
+    source.last_indexed_at = datetime.now(UTC)
     source.error = None
     source.status = "ready"
     db.commit()  # rows, vectors and the "ready" status: one transaction, all or nothing
