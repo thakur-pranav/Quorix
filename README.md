@@ -82,19 +82,28 @@ flowchart LR
 
 All numbers come from runs on GitHub's Billing docs: 92 pages, 548 chunks.
 
-**Answer quality**: 60 answerable questions, an LLM judge from a different model family than the answering model (`qwen3.8-27b` judging `gpt-oss-120b`):
+**Answer quality**: scored by an LLM judge from a different model family than the answering model (`qwen3.8-27b` judging `gpt-oss-120b`), on two question sets:
 
-| Faithfulness | Answer relevance | Context relevance |
-| --- | --- | --- |
-| **0.95** | **0.99** | 0.55 |
+| Question set | Faithfulness | Answer relevance | Context relevance |
+| --- | --- | --- | --- |
+| **Customer-style**: 64 questions in a customer's own words, 4 from each of 16 docs topics | **0.87** | **0.90** | 0.41 |
+| Passage-based: 60 questions, each written from one passage | 0.95 | 0.99 | 0.55 |
 
+- **The customer-style set is the realistic one.** Passage-based questions reuse the docs' wording, which makes them easier. On customer phrasing, 13 of 64 answers scored 0.5 or less for faithfulness. The main failure is a question with a false premise ("can I set a budget per repo?"), where the model goes along with the premise instead of correcting it from the passages.
 - **Context relevance** is a precision measure: most questions need one section, so 1 useful passage out of 5 scores 0.2.
-- **Unanswerable questions** (15): faithfulness 1.00, meaning the assistant says the docs don't cover them instead of inventing an answer.
-- **The judge was checked by hand:** on 20 judged items, my own scores agreed with the judge's on 16 (within 0.25). Every disagreement was the judge scoring higher, mostly on context relevance, so treat 0.55 as an upper bound.
+- **Questions the docs don't cover** (15 per set): on the customer-style set, the confidence gate stopped 12 of 15 before any LLM call, and the 3 that got through were answered with faithfulness 0.93. On the passage-based set, faithfulness was 1.00.
+- **The judge was checked by hand:** on 20 judged items, my own scores agreed with the judge's on 16 (within 0.25). Every disagreement was the judge scoring higher, mostly on context relevance, so treat these scores as upper bounds.
 
-**Retrieval** (is the question's source section in the results?): hit@1 **58%**, hit@5 **82%**, hit@8 88%, MRR@8 0.68. top_k = 5 was chosen over 3 and 8 by measuring all three: k = 8 added little answer relevance (0.98 → 1.00) for 60% more passages per prompt.
+**Retrieval** (is the question's source in the top results?):
 
-**Confidence threshold:** chosen on 752 labelled questions. At **0.45**, 10% of answerable questions are wrongly refused, against 26% at the earlier 0.51 picked from 30 hand-written questions. Off-topic questions that pass the threshold still meet the grounded prompt, which keeps faithfulness at 1.00.
+| Question set | hit@1 | hit@3 | hit@5 | hit@8 | MRR |
+| --- | --- | --- | --- | --- | --- |
+| **Customer-style**: all 677 answerable seeded questions; a hit is the exact docs article the question is about | 55% | 75% | **82%** | 86% | 0.66 (@5) |
+| Passage-based: 60 questions; a hit is the source section | 58% | n/a | **82%** | 88% | 0.68 (@8) |
+
+top_k = 5 was chosen over 3 and 8 by measuring all three: k = 8 added little answer relevance (0.98 → 1.00) for 60% more passages per prompt.
+
+**Confidence threshold:** chosen on 752 labelled questions. At **0.45**, 10% of answerable questions are wrongly refused, against 26% at the earlier 0.51 picked from 30 hand-written questions. Off-topic questions that pass the threshold still meet the grounded prompt, which keeps their faithfulness high (1.00 and 0.93 on the two sets above).
 
 **Topic discovery:** on 755 questions with planted trends, the topic planted to grow (5 → 15 → 40 questions a month) ranks **#1** in the latest month and is flagged **emerging**. The topic planted to fade was not caught (see Limitations).
 
